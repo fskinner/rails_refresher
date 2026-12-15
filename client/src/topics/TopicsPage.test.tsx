@@ -187,7 +187,12 @@ it('shows the matching note under a topic that matched through a note', async ()
       { id: 1, title: 'Mountain' },
       { id: 2, title: 'Tall trees' },
     ],
-    { 1: [{ id: 1, question: 'Height?', answer: 'Super tall' }] },
+    {
+      1: [
+        { id: 1, question: 'Height?', answer: 'Super tall' },
+        { id: 2, question: 'Is it tall?', answer: 'Yes' },
+      ],
+    },
   )
   const user = userEvent.setup()
   renderApp()
@@ -198,9 +203,10 @@ it('shows the matching note under a topic that matched through a note', async ()
   const mountain = (await screen.findByText('Mountain')).closest('li')!
   await waitFor(() => expect(mountain).toHaveTextContent('Height?'))
   expect(mountain).toHaveTextContent('Super tall')
+  expect(mountain).toHaveTextContent('2 matching notes')
   expect(screen.getByText('tall', { selector: 'mark' })).toBeInTheDocument()
   const trees = screen.getByText('Tall trees').closest('li')!
-  expect(trees).not.toHaveTextContent('Matching note')
+  expect(trees).not.toHaveTextContent(/matching note/)
 })
 
 it('hides the matching note once the search is cleared', async () => {
@@ -218,4 +224,17 @@ it('hides the matching note once the search is cleared', async () => {
   await waitFor(() =>
     expect(screen.queryByText(/Height\?/)).not.toBeInTheDocument(),
   )
+})
+
+it('says "1 matching note" for a single match', async () => {
+  mockTopics([{ id: 1, title: 'Mountain' }], {
+    1: [{ id: 1, question: 'Height?', answer: 'Super tall' }],
+  })
+  const user = userEvent.setup()
+  renderApp()
+  await screen.findByText('Mountain')
+
+  await user.type(screen.getByLabelText('Search topics'), 'tall')
+
+  expect(await screen.findByText('1 matching note')).toBeInTheDocument()
 })

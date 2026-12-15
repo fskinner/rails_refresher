@@ -49,6 +49,8 @@ RSpec.describe "/api/topics", type: :request do
       get "/api/topics", params: { q: "tall" }
 
       mountain, trees = response.parsed_body
+      expect(mountain["matched_notes_count"]).to eq(2)
+      expect(trees["matched_notes_count"]).to eq(0)
       expect(mountain["matched_note"]).to eq("id" => note.id, "question" => "Height?", "answer" => "Super tall")
       expect(trees["matched_note"]).to be_nil
     end
@@ -59,6 +61,7 @@ RSpec.describe "/api/topics", type: :request do
       get "/api/topics"
 
       expect(response.parsed_body.first).not_to have_key("matched_note")
+      expect(response.parsed_body.first).not_to have_key("matched_notes_count")
     end
 
     it "treats % and _ literally" do

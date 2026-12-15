@@ -56,11 +56,17 @@ export function mockTopics(
       const has = (text: string) => text.toLowerCase().includes(q!)
       if (!q) return HttpResponse.json(topics)
       const found = topics.flatMap((t) => {
-        const note = notesFor(t.id).find(
+        const hits = notesFor(t.id).filter(
           (n) => has(n.question) || has(n.answer),
         )
-        return has(t.title) || note
-          ? [{ ...t, matched_note: note ?? null }]
+        return has(t.title) || hits.length
+          ? [
+              {
+                ...t,
+                matched_note: hits[0] ?? null,
+                matched_notes_count: hits.length,
+              },
+            ]
           : []
       })
       return HttpResponse.json(found)
