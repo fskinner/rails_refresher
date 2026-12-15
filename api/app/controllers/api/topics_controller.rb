@@ -1,7 +1,10 @@
 module Api
   class TopicsController < ApplicationController
     def index
-      render json: @current_user.topics.search(params[:q]).order(:id)
+      topics = @current_user.topics.search(params[:q]).order(:id).to_a
+      return render json: topics if params[:q].blank?
+
+      render json: topics.map { |t| t.as_json.merge("matched_note" => matched_notes[t.id]) }
     end
 
     def show
@@ -32,6 +35,14 @@ module Api
     end
 
     private
+
+    # First matching Note per Topic, so the UI can show why a Topic matched.
+    def matched_notes
+      @matched_notes ||= Note.search(params[:q]).where(topic_id: @current_user.topics.select(:id))
+                             .order(:id).each_with_object({}) do |note, by_topic|
+        by_topic[note.topic_id] ||= note.slice(:id, :question, :answer)
+      end
+    end
 
     def topic_params
       params.expect(topic: [ :title ])

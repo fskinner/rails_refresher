@@ -21,5 +21,8 @@ Ignored (whitespace too): full list.
 **Q: How does the UI search?**
 `TopicsPage` keeps a `search` string and passes it to `useCollection`, which fetches `/api/topics?q=…` (cache key is the full URL, see [08](08-react-query.md)). Each keystroke fetches; no debounce yet. While a new query loads the list shows "Loading topics…". Zero results with a non-blank search shows "No topics match “x”". Mutations patch the cache entry of the current (filtered) list, so a Topic created while filtering is shown even if it doesn't match, until the next fetch.
 
+**Q: How does the user see why a Topic matched through a Note?**
+With a non-blank `q`, each Topic in `GET /api/topics` carries `matched_note` (first matching Note by id: `id`, `question`, `answer`), or `null` when only the title matched. Without `q` the key is absent. The row shows "Matching note: question — answer" under the title (one truncated line) with the query highlighted in `<mark>`. Only one Note per Topic, no match count. Renaming a Topic while filtering replaces the row with the PATCH response, which has no `matched_note`, so the line disappears until the next fetch.
+
 **Q: Is there a Notes search box?**
 No: the Notes endpoint supports `q`, the UI doesn't use it yet.

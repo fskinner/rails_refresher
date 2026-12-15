@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
 import { useCollection } from '../utils/useCollection'
+import Highlight from './Highlight'
 import type { Topic } from './types'
 
 export default function TopicsPage() {
@@ -107,8 +108,24 @@ export default function TopicsPage() {
                 </form>
               ) : (
                 <>
-                  <span className="font-display text-lg font-bold tracking-tight">
-                    {t.title}
+                  <span className="min-w-0">
+                    <span className="font-display text-lg font-bold tracking-tight">
+                      {t.title}
+                    </span>
+                    {t.matched_note && (
+                      <span className="mt-0.5 block truncate text-sm text-ink/60">
+                        <span className="font-medium">Matching note:</span>{' '}
+                        <Highlight
+                          text={t.matched_note.question}
+                          query={search.trim()}
+                        />{' '}
+                        —{' '}
+                        <Highlight
+                          text={t.matched_note.answer}
+                          query={search.trim()}
+                        />
+                      </span>
+                    )}
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
                     <Link
