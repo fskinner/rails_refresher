@@ -1,11 +1,20 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
+import { MemoryRouter } from 'react-router'
 import { expect, it } from 'vitest'
 import App from './App'
 import { server } from './test/server'
 
 type Topic = { id: number; title: string }
+
+function renderApp() {
+  return render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>,
+  )
+}
 
 function mockTopics(initial: Topic[] = []) {
   const topics = [...initial]
@@ -49,7 +58,7 @@ function mockTopics(initial: Topic[] = []) {
 it('renders the message from the API as a heading', async () => {
   mockTopics()
 
-  render(<App />)
+  renderApp()
 
   expect(
     await screen.findByRole('heading', { level: 1, name: 'fskinner study' }),
@@ -59,7 +68,7 @@ it('renders the message from the API as a heading', async () => {
 it('shows a loading state, then the topics', async () => {
   mockTopics([{ id: 1, title: 'React hooks' }])
 
-  render(<App />)
+  renderApp()
 
   expect(screen.getByText('Loading topics…')).toBeInTheDocument()
   expect(await screen.findByText('React hooks')).toBeInTheDocument()
@@ -70,7 +79,7 @@ it('shows an error when topics fail to load', async () => {
   mockTopics()
   server.use(http.get('/api/topics', () => HttpResponse.error()))
 
-  render(<App />)
+  renderApp()
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not load topics')
 })
@@ -78,7 +87,7 @@ it('shows an error when topics fail to load', async () => {
 it('creates a topic and shows it in the list', async () => {
   mockTopics()
   const user = userEvent.setup()
-  render(<App />)
+  renderApp()
 
   await user.type(await screen.findByLabelText('Title'), 'ActiveRecord')
   await user.click(screen.getByRole('button', { name: 'Add topic' }))
@@ -90,7 +99,7 @@ it('creates a topic and shows it in the list', async () => {
 it('shows a validation error for a blank title', async () => {
   mockTopics()
   const user = userEvent.setup()
-  render(<App />)
+  renderApp()
 
   await user.click(await screen.findByRole('button', { name: 'Add topic' }))
 
@@ -100,7 +109,7 @@ it('shows a validation error for a blank title', async () => {
 it('renames a topic', async () => {
   mockTopics([{ id: 1, title: 'React hooks' }])
   const user = userEvent.setup()
-  render(<App />)
+  renderApp()
 
   await user.click(await screen.findByRole('button', { name: 'Edit React hooks' }))
   const input = screen.getByLabelText('Edit title')
@@ -116,7 +125,7 @@ it('renames a topic', async () => {
 it('shows a validation error when renaming to blank', async () => {
   mockTopics([{ id: 1, title: 'React hooks' }])
   const user = userEvent.setup()
-  render(<App />)
+  renderApp()
 
   await user.click(await screen.findByRole('button', { name: 'Edit React hooks' }))
   await user.clear(screen.getByLabelText('Edit title'))
@@ -132,7 +141,7 @@ it('deletes a topic', async () => {
     { id: 2, title: 'ActiveRecord' },
   ])
   const user = userEvent.setup()
-  render(<App />)
+  renderApp()
 
   await user.click(await screen.findByRole('button', { name: 'Delete React hooks' }))
 
@@ -144,7 +153,7 @@ it('shows an error when deleting an unknown topic', async () => {
   mockTopics([{ id: 1, title: 'React hooks' }])
   server.use(http.delete('/api/topics/:id', () => new HttpResponse(null, { status: 404 })))
   const user = userEvent.setup()
-  render(<App />)
+  renderApp()
 
   await user.click(await screen.findByRole('button', { name: 'Delete React hooks' }))
 
@@ -170,7 +179,7 @@ it('opens a topic detail page with loading then the topic', async () => {
     http.get('/api/topics/:id', () => HttpResponse.json({ id: 1, title: 'React hooks' })),
   )
   const user = userEvent.setup()
-  render(<App />)
+  renderApp()
 
   await user.click(await screen.findByRole('link', { name: 'View React hooks' }))
 
@@ -185,7 +194,7 @@ it('shows an error when the topic is not found', async () => {
   mockTopicDetail()
   server.use(http.get('/api/topics/:id', () => new HttpResponse(null, { status: 404 })))
   const user = userEvent.setup()
-  render(<App />)
+  renderApp()
 
   await user.click(await screen.findByRole('link', { name: 'View React hooks' }))
 
@@ -206,10 +215,11 @@ it('ignores a stale response when navigating between topics quickly', async () =
     }),
   )
   const user = userEvent.setup()
-  render(<App />)
+  renderApp()
 
   await user.click(await screen.findByRole('link', { name: 'View React hooks' }))
-  window.location.hash = '#/topics/2'
+  await user.click(screen.getByRole('link', { name: '← Back to topics' }))
+  await user.click(await screen.findByRole('link', { name: 'View ActiveRecord' }))
   expect(
     await screen.findByRole('heading', { level: 2, name: 'ActiveRecord' }),
   ).toBeInTheDocument()
