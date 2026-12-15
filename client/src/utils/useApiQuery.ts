@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Status } from '../topics/types'
-import { request } from './request'
+import { getRequest } from './request'
 
 // GET JSON via React Query, keyed by url. Cached across navigation (shown
 // instantly, refetched in the background); concurrent callers share one
@@ -11,7 +11,7 @@ export function useApiQuery<T>(url: string) {
     queryKey: [url],
     retry: false,
     queryFn: async () => {
-      const result = await request<T>(url)
+      const result = await getRequest<T>(url)
       if ('error' in result) throw new Error(result.error)
       return result.data
     },
