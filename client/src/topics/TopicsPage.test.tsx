@@ -291,3 +291,33 @@ it('returns to page 1 when the search changes', async () => {
   expect(await screen.findByText('Topic 01')).toBeInTheDocument()
   expect(screen.queryByText(/^Page /)).not.toBeInTheDocument()
 })
+
+it('updates the page count and page contents after adding a topic', async () => {
+  mockTopics(many(10))
+  const user = userEvent.setup()
+  renderApp()
+
+  await user.type(await screen.findByLabelText('Title'), 'Extra')
+  await user.click(screen.getByRole('button', { name: 'Add topic' }))
+
+  expect(await screen.findByText('Page 1 of 2')).toBeInTheDocument()
+  expect(screen.queryByText('Extra')).not.toBeInTheDocument()
+  expect(screen.getAllByRole('listitem')).toHaveLength(10)
+})
+
+it('steps back when deleting the last topic of the last page', async () => {
+  mockTopics(many(11))
+  const user = userEvent.setup()
+  renderApp()
+
+  await user.click(await screen.findByRole('button', { name: 'Next' }))
+  await user.click(
+    await screen.findByRole('button', { name: 'Delete Topic 11' }),
+  )
+
+  expect(await screen.findByText('Topic 01')).toBeInTheDocument()
+  await waitFor(() =>
+    expect(screen.queryByText(/^Page /)).not.toBeInTheDocument(),
+  )
+  expect(screen.getAllByRole('listitem')).toHaveLength(10)
+})
