@@ -8,3 +8,4 @@ Read during review. Mechanical rules live in `.githooks/pre-commit`, not here.
 - Columns the model validates for presence get `null: false` in the migration.
 - Q&A notes describe behaviour the code actually has; check each claim against the diff.
 - Client tests: one file per feature next to its code (`src/topics/TopicsPage.test.tsx`), all rendering `<App />` via `renderApp(path)` from `src/test/helpers.tsx` (App-level seam, not per-component). Shared MSW mocks live in helpers.
+- Every endpoint a page fetches gets a default handler in `mockTopics` (helpers). Tests run with `onUnhandledFrame: 'error'`, so an unmocked request fails every existing test that renders that page.
