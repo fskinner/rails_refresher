@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { HttpResponse, http } from 'msw'
+import { HttpResponse, delay, http } from 'msw'
 import { expect, it } from 'vitest'
 import { mockAuth, mockTopics, renderApp } from '../test/helpers'
 import { server } from '../test/server'
@@ -115,4 +115,25 @@ it('clears the token and redirects to sign-in on a 401', async () => {
     await screen.findByRole('button', { name: 'Sign in' }),
   ).toBeInTheDocument()
   expect(localStorage.getItem('token')).toBeNull()
+})
+
+it('drops cached data on sign out so the next sign-in starts fresh', async () => {
+  mockTopics([{ id: 1, title: 'React hooks' }])
+  mockAuth()
+  renderApp()
+  const user = userEvent.setup()
+
+  await screen.findByText('React hooks')
+  await user.click(screen.getByRole('button', { name: 'Sign out' }))
+  await screen.findByRole('button', { name: 'Sign in' })
+  server.use(
+    http.get('/api/topics', async () => {
+      await delay(200)
+      return HttpResponse.json([{ id: 1, title: 'React hooks' }])
+    }),
+  )
+  await fillAndSubmit('Sign in')
+
+  expect(await screen.findByText('Loading topics…')).toBeInTheDocument()
+  expect(screen.queryByText('React hooks')).not.toBeInTheDocument()
 })

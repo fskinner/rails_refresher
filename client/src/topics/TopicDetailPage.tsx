@@ -1,8 +1,8 @@
 import { Link, useParams } from 'react-router'
 import Notes from '../notes/Notes'
 import { alertBox } from '../ui'
+import { useApiQuery } from '../utils/useApiQuery'
 import type { Topic } from './types'
-import { useFetch } from './useFetch'
 
 export default function TopicDetailPage() {
   const { id } = useParams()
@@ -11,7 +11,7 @@ export default function TopicDetailPage() {
 
 // Keyed by id so navigating between topics remounts with fresh loading state.
 function TopicDetail({ id }: { id: string }) {
-  const { data: topic, status } = useFetch<Topic>(`/api/topics/${id}`)
+  const { data: topic, status } = useApiQuery<Topic>(`/api/topics/${id}`)
 
   return (
     <section>

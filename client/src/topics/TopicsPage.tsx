@@ -1,13 +1,13 @@
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { apiFetch } from '../auth/token'
-import { saveJson } from '../saveJson'
 import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
+import { saveJson } from '../utils/saveJson'
+import { useApiQuery } from '../utils/useApiQuery'
 import type { Topic } from './types'
-import { useFetch } from './useFetch'
 
 export default function TopicsPage() {
-  const { data, setData, status } = useFetch<Topic[]>('/api/topics')
+  const { data, setData, status } = useApiQuery<Topic[]>('/api/topics')
   const topics = data ?? []
   const [title, setTitle] = useState('')
   const [formError, setFormError] = useState('')

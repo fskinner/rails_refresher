@@ -1,5 +1,5 @@
-import { apiFetch } from './auth/token'
-import { formatErrors } from './topics/types'
+import { apiFetch } from '../auth/token'
+import { formatErrors } from '../topics/types'
 
 // POSTs/PATCHes a JSON body. Returns the parsed response, or an error
 // message to show (server validation errors, else `failure`).
