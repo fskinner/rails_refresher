@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { HttpResponse, http } from 'msw'
+import { HttpResponse, delay, http } from 'msw'
 import { expect, it } from 'vitest'
 import { mockTopics, renderApp } from '../test/helpers'
 import { server } from '../test/server'
@@ -121,5 +121,26 @@ it('shows an error when deleting an unknown topic', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Could not delete topic',
   )
+  expect(screen.getByText('React hooks')).toBeInTheDocument()
+})
+
+it('shows cached topics immediately when returning from a detail page', async () => {
+  mockTopics([{ id: 1, title: 'React hooks' }])
+  renderApp()
+  const user = userEvent.setup()
+
+  await user.click(
+    await screen.findByRole('link', { name: 'View React hooks' }),
+  )
+  await screen.findByRole('heading', { level: 2, name: 'React hooks' })
+  server.use(
+    http.get('/api/topics', async () => {
+      await delay(200)
+      return HttpResponse.json([{ id: 1, title: 'React hooks' }])
+    }),
+  )
+  await user.click(screen.getByRole('link', { name: '← Back to topics' }))
+
+  expect(screen.queryByText('Loading topics…')).not.toBeInTheDocument()
   expect(screen.getByText('React hooks')).toBeInTheDocument()
 })
