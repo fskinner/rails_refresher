@@ -1,35 +1,16 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { formatErrors, type Status, type Topic } from "./types";
+import { formatErrors, type Topic } from "./types";
+import { useFetch } from "./useFetch";
 
 export default function TopicsPage() {
-  const [topics, setTopics] = useState<Topic[]>([]);
-  const [status, setStatus] = useState<Status>("loading");
+  const { data, setData, status } = useFetch<Topic[]>("/api/topics");
+  const topics = data ?? [];
   const [title, setTitle] = useState("");
   const [formError, setFormError] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [rowError, setRowError] = useState("");
-
-  useEffect(() => {
-    let ignore = false;
-    fetch("/api/topics")
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<Topic[]>;
-      })
-      .then((data) => {
-        if (ignore) return;
-        setTopics(data);
-        setStatus("ready");
-      })
-      .catch(() => {
-        if (!ignore) setStatus("error");
-      });
-    return () => {
-      ignore = true;
-    };
-  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -49,7 +30,7 @@ export default function TopicsPage() {
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const created = (await res.json()) as Topic;
-      setTopics((prev) => [...prev, created]);
+      setData((prev) => [...(prev ?? []), created]);
       setTitle("");
     } catch {
       setFormError("Could not create topic");
@@ -80,7 +61,7 @@ export default function TopicsPage() {
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const updated = (await res.json()) as Topic;
-      setTopics((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+      setData((prev) => (prev ?? []).map((t) => (t.id === updated.id ? updated : t)));
       setEditingId(null);
     } catch {
       setRowError("Could not update topic");
@@ -92,7 +73,7 @@ export default function TopicsPage() {
     try {
       const res = await fetch(`/api/topics/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setTopics((prev) => prev.filter((t) => t.id !== id));
+      setData((prev) => (prev ?? []).filter((t) => t.id !== id));
     } catch {
       setRowError("Could not delete topic");
     }

@@ -17,3 +17,6 @@ StrictMode mounts, cleans up, re-mounts to surface missing cleanup. First run ge
 
 **Q: What does show return for an unknown id?**
 `Topic.find` raises `RecordNotFound`, Rails renders 404. The client treats any non-OK as "Could not load topic".
+
+**Q: Where does the cleanup live now?**
+In `useFetch(url)` (`src/topics/useFetch.ts`), shared by the list and detail pages. It doesn't reset state when `url` changes, so `TopicDetailPage` keeps `key={id}` to remount per topic.
