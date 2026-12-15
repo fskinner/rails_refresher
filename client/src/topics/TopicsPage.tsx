@@ -1,9 +1,9 @@
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { apiFetch } from '../auth/token'
-import { saveJson } from '../saveJson'
 import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
-import { useApiQuery } from '../useApiQuery'
+import { saveJson } from '../utils/saveJson'
+import { useApiQuery } from '../utils/useApiQuery'
 import type { Topic } from './types'
 
 export default function TopicsPage() {
