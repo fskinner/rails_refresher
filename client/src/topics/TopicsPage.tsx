@@ -52,7 +52,9 @@ export default function TopicsPage() {
   async function handleDelete(id: number) {
     setRowError('')
     const result = await remove(id)
-    if ('error' in result) setRowError(result.error)
+    if ('error' in result) return setRowError(result.error)
+    // Emptied the last page: step back.
+    if (topics.length === 1 && page > 1) setPage(page - 1)
   }
 
   return (
