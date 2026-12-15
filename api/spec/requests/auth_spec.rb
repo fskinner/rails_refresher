@@ -71,17 +71,16 @@ RSpec.describe "authentication", type: :request do
     end
 
     it "returns 401 for a tampered token" do
-      header, payload, signature = AuthToken.encode(user.id).split(".")
+      header, _payload, signature = AuthToken.encode(user.id).split(".")
       forged = Base64.urlsafe_encode64({ sub: user.id + 1, exp: 1.hour.from_now.to_i }.to_json, padding: false)
 
       get "/api/topics", headers: { "Authorization" => "Bearer #{header}.#{forged}.#{signature}" }
 
       expect(response).to have_http_status(:unauthorized)
-      expect(payload).to be_present
     end
 
     it "returns 401 for a token signed with another key" do
-      token = JWT.encode({ sub: user.id, exp: 1.hour.from_now.to_i }, "other-key", "HS256")
+      token = JWT.encode({ sub: user.id, exp: 1.hour.from_now.to_i }, "x" * 32, "HS256")
 
       get "/api/topics", headers: { "Authorization" => "Bearer #{token}" }
 

@@ -12,8 +12,10 @@ end
 module SignedInRequests
   include AuthHelpers
 
-  def process(method, path, **args)
-    super(method, path, **args, headers: auth_headers.merge(args[:headers] || {}))
+  %i[get post patch put delete].each do |verb|
+    define_method(verb) do |path, **args|
+      super(path, **args, headers: auth_headers.merge(args[:headers] || {}))
+    end
   end
 end
 
