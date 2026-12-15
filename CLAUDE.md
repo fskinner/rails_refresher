@@ -16,6 +16,10 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+### Git
+
+Branch and commit conventions: `docs/agents/git.md`.
+
 ### Coding standards
 
 Reviewers enforce `CODING_STANDARDS.md`.
