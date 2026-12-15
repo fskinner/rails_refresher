@@ -9,3 +9,4 @@
 - After pushing and opening the PR (CI runs on `pull_request`), `bin/wait-ci` blocks until CI on HEAD finishes (exit 1 if it fails).
 - Merge with `gh pr merge --squash --delete-branch` (non-interactive `gh` needs a strategy flag; history is squash): removes remote and local branch. Remote auto-deletes anyway (repo setting); if merged elsewhere, `git switch main && git pull && git branch -D <branch>` (squash merges need `-D`).
 - Overlapping open PRs: merge one, `git fetch && git rebase origin/main` the other, resolve conflicts, `git push --force-with-lease`, `bin/wait-ci`, then merge.
+- Review runs the code-review skill in full, both sub-agents. To skip or shorten it, say so and why before doing it. Verify a sub-agent's claim about history (commit order, which files a commit touched) with `git show --stat` before reporting it.
