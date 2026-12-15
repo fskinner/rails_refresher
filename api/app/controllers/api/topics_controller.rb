@@ -13,6 +13,20 @@ module Api
       end
     end
 
+    def update
+      topic = Topic.find(params[:id])
+      if topic.update(topic_params)
+        render json: topic
+      else
+        render json: { errors: topic.errors }, status: :unprocessable_content
+      end
+    end
+
+    def destroy
+      Topic.find(params[:id]).destroy!
+      head :no_content
+    end
+
     private
 
     def topic_params
