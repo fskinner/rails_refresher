@@ -3,11 +3,14 @@ require "rails_helper"
 RSpec.describe "/api/topics/:topic_id/notes", type: :request do
   include SignedInRequests
 
-  let(:topic) { Topic.create!(title: "React hooks") }
+  let(:topic) { signed_in_user.topics.create!(title: "React hooks") }
+  let(:stranger) { User.create!(email: "other@example.com", password: "secret123") }
+  let(:strangers_topic) { stranger.topics.create!(title: "Secret") }
+  let(:strangers_note) { strangers_topic.notes.create!(question: "Q", answer: "A") }
 
   describe "GET" do
     it "lists a topic's notes only" do
-      other = Topic.create!(title: "Other")
+      other = signed_in_user.topics.create!(title: "Other")
       topic.notes.create!(question: "Q1", answer: "A1")
       other.notes.create!(question: "Q2", answer: "A2")
 
@@ -77,7 +80,7 @@ RSpec.describe "/api/topics/:topic_id/notes", type: :request do
     end
 
     it "returns 404 for a note under another topic" do
-      note = Topic.create!(title: "Other").notes.create!(question: "Q", answer: "A")
+      note = signed_in_user.topics.create!(title: "Other").notes.create!(question: "Q", answer: "A")
 
       patch "/api/topics/#{topic.id}/notes/#{note.id}", params: { note: { answer: "B" } }, as: :json
 
@@ -97,7 +100,7 @@ RSpec.describe "/api/topics/:topic_id/notes", type: :request do
     end
 
     it "returns 404 for a note under another topic" do
-      note = Topic.create!(title: "Other").notes.create!(question: "Q", answer: "A")
+      note = signed_in_user.topics.create!(title: "Other").notes.create!(question: "Q", answer: "A")
 
       delete "/api/topics/#{topic.id}/notes/#{note.id}"
 
@@ -108,6 +111,45 @@ RSpec.describe "/api/topics/:topic_id/notes", type: :request do
       delete "/api/topics/#{topic.id}/notes/0"
 
       expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "another user's topic" do
+    it "404s on list" do
+      get "/api/topics/#{strangers_topic.id}/notes"
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "404s on create and creates nothing" do
+      post "/api/topics/#{strangers_topic.id}/notes", params: { note: { question: "Q", answer: "A" } }, as: :json
+      expect(response).to have_http_status(:not_found)
+      expect(Note.count).to eq(0)
+    end
+
+    it "404s on update and leaves the note" do
+      patch "/api/topics/#{strangers_topic.id}/notes/#{strangers_note.id}", params: { note: { answer: "B" } }, as: :json
+      expect(response).to have_http_status(:not_found)
+      expect(strangers_note.reload.answer).to eq("A")
+    end
+
+    it "404s on delete and keeps the note" do
+      delete "/api/topics/#{strangers_topic.id}/notes/#{strangers_note.id}"
+      expect(response).to have_http_status(:not_found)
+      expect(Note.count).to eq(1)
+    end
+  end
+
+  describe "another user's note id under my own topic" do
+    it "404s on update and leaves the note" do
+      patch "/api/topics/#{topic.id}/notes/#{strangers_note.id}", params: { note: { answer: "B" } }, as: :json
+      expect(response).to have_http_status(:not_found)
+      expect(strangers_note.reload.answer).to eq("A")
+    end
+
+    it "404s on delete and keeps the note" do
+      delete "/api/topics/#{topic.id}/notes/#{strangers_note.id}"
+      expect(response).to have_http_status(:not_found)
+      expect(Note.exists?(strangers_note.id)).to be(true)
     end
   end
 

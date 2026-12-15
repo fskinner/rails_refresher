@@ -1,15 +1,15 @@
 module Api
   class TopicsController < ApplicationController
     def index
-      render json: Topic.order(:id)
+      render json: @current_user.topics.order(:id)
     end
 
     def show
-      render json: Topic.find(params[:id])
+      render json: @current_user.topics.find(params[:id])
     end
 
     def create
-      topic = Topic.new(topic_params)
+      topic = @current_user.topics.new(topic_params)
       if topic.save
         render json: topic, status: :created
       else
@@ -18,7 +18,7 @@ module Api
     end
 
     def update
-      topic = Topic.find(params[:id])
+      topic = @current_user.topics.find(params[:id])
       if topic.update(topic_params)
         render json: topic
       else
@@ -27,7 +27,7 @@ module Api
     end
 
     def destroy
-      Topic.find(params[:id]).destroy!
+      @current_user.topics.find(params[:id]).destroy!
       head :no_content
     end
 

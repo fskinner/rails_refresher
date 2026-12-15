@@ -10,8 +10,7 @@ fi
 staged=$(git diff --cached --name-only --diff-filter=ACM)
 
 if echo "$staged" | grep -q '^api/'; then
-  export PATH="/opt/homebrew/opt/postgresql@17/bin:$PATH"
-  (cd api && bundle exec rspec)
+  (cd api && bin/rspec)
 fi
 
 if echo "$staged" | grep -q '^client/'; then
