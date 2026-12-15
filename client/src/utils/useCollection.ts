@@ -9,15 +9,24 @@ import { useApiQuery } from './useApiQuery'
 // A REST collection at `url` (list, POST, PATCH /:id, DELETE /:id). `resource`
 // is the request body key and the noun in error messages. Mutations patch the
 // cached list and return an error message to show, or ok. A non-blank `search`
-// lists `?q=<search>`; mutations patch that filtered list's cache entry.
+// lists `?q=<search>`; mutations patch that filtered list's cache entry. With
+// `page` (1-based) the list is `?page=&size=` and `pages` is the page count.
 export function useCollection<T extends { id: number }, Attrs = Omit<T, 'id'>>(
   url: string,
   resource: string,
   search = '',
+  paging?: { page: number; size: number },
 ) {
   const q = search.trim()
-  const listUrl = q ? `${url}?q=${encodeURIComponent(q)}` : url
-  const { data, setData, status } = useApiQuery<T[]>(listUrl)
+  const query = new URLSearchParams()
+  if (q) query.set('q', q)
+  if (paging) {
+    query.set('page', String(paging.page))
+    query.set('size', String(paging.size))
+  }
+  const listUrl = query.size ? `${url}?${query}` : url
+  const { data, total, setData, status } = useApiQuery<T[]>(listUrl)
+  const pages = paging && total ? Math.ceil(total / paging.size) : 1
 
   async function create(attrs: Attrs): Promise<Result> {
     const result = await postRequest<T>(
@@ -52,5 +61,5 @@ export function useCollection<T extends { id: number }, Attrs = Omit<T, 'id'>>(
     return { ok: true }
   }
 
-  return { items: data ?? [], status, create, update, remove }
+  return { items: data ?? [], status, pages, create, update, remove }
 }

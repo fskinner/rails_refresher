@@ -2,7 +2,9 @@ import { clearToken, getToken } from '../auth/tokenStore'
 import { formatErrors } from '../topics/types'
 
 export type Result = { error: string } | { ok: true }
-export type Reply<T> = { data: T } | { error: string; status: number }
+// `total` is the X-Total-Count header of a paginated list, when sent.
+export type Reply<T> =
+  { data: T; total?: number } | { error: string; status: number }
 
 const DEFAULT_FAILURE = 'Request failed'
 
@@ -34,7 +36,11 @@ async function parseResponse<T>(
   if (!res) return { error: failure, status: 0 }
   if (!res.ok) return { error: failure, status: res.status }
   try {
-    return { data: (await res.json()) as T }
+    const total = res.headers.get('X-Total-Count')
+    return {
+      data: (await res.json()) as T,
+      ...(total === null ? {} : { total: Number(total) }),
+    }
   } catch {
     return { error: failure, status: res.status }
   }

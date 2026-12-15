@@ -5,15 +5,22 @@ import { useCollection } from '../utils/useCollection'
 import Highlight from './Highlight'
 import type { Topic } from './types'
 
+const PAGE_SIZE = 10
+
 export default function TopicsPage() {
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
   const {
     items: topics,
     status,
+    pages,
     create,
     update,
     remove,
-  } = useCollection<Topic>('/api/topics', 'topic', search)
+  } = useCollection<Topic>('/api/topics', 'topic', search, {
+    page,
+    size: PAGE_SIZE,
+  })
   const [title, setTitle] = useState('')
   const [formError, setFormError] = useState('')
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -59,7 +66,10 @@ export default function TopicsPage() {
         aria-label="Search topics"
         placeholder="Search topics and notes"
         value={search}
-        onChange={(e) => setSearch(e.target.value)}
+        onChange={(e) => {
+          setSearch(e.target.value)
+          setPage(1)
+        }}
         className={`${input} mt-4 w-full`}
       />
 
@@ -158,6 +168,27 @@ export default function TopicsPage() {
             </li>
           ))}
         </ul>
+      )}
+      {status === 'ready' && pages > 1 && (
+        <nav aria-label="Pagination" className="mt-4 flex items-center gap-3">
+          <button
+            type="button"
+            className={rowButton}
+            disabled={page <= 1}
+            onClick={() => setPage(page - 1)}
+          >
+            Previous
+          </button>
+          <span className="text-sm text-ink/60">{`Page ${page} of ${pages}`}</span>
+          <button
+            type="button"
+            className={rowButton}
+            disabled={page >= pages}
+            onClick={() => setPage(page + 1)}
+          >
+            Next
+          </button>
+        </nav>
       )}
       {rowError && (
         <p role="alert" className={`mt-3 ${alertBox}`}>
