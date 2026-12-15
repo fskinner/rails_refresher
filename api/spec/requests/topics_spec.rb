@@ -50,7 +50,7 @@ RSpec.describe "/api/topics", type: :request do
 
   describe "PATCH /api/topics/:id" do
     it "renames a topic" do
-      topic = Topic.create!(title: "Old")
+      topic = signed_in_user.topics.create!(title: "Old")
 
       patch "/api/topics/#{topic.id}", params: { topic: { title: "New" } }, as: :json
 
@@ -59,7 +59,7 @@ RSpec.describe "/api/topics", type: :request do
     end
 
     it "rejects a blank title with 422 and an errors object" do
-      topic = Topic.create!(title: "Old")
+      topic = signed_in_user.topics.create!(title: "Old")
 
       patch "/api/topics/#{topic.id}", params: { topic: { title: "" } }, as: :json
 
@@ -76,7 +76,7 @@ RSpec.describe "/api/topics", type: :request do
 
   describe "DELETE /api/topics/:id" do
     it "deletes a topic" do
-      topic = Topic.create!(title: "Old")
+      topic = signed_in_user.topics.create!(title: "Old")
 
       delete "/api/topics/#{topic.id}"
 
