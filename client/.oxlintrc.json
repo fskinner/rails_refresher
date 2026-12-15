@@ -13,19 +13,13 @@
       "error",
       {
         "name": "fetch",
-        "message": "Use apiFetch or saveJson."
+        "message": "Use request (src/utils/request.ts)."
       }
     ]
   },
   "overrides": [
     {
-      "files": [
-        "src/auth/**",
-        "src/App.tsx",
-        "src/saveJson.ts",
-        "src/test/**",
-        "src/**/*.test.tsx"
-      ],
+      "files": ["src/utils/request.ts", "src/test/**", "src/**/*.test.tsx"],
       "rules": {
         "no-restricted-globals": "off"
       }
