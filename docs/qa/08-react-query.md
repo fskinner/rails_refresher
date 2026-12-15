@@ -13,10 +13,10 @@ Going list → detail → back shows the cached topics instantly while a refetch
 Default is 3 retries with backoff, so an error would appear seconds late. Old behaviour: fail once, show error.
 
 **Q: How do mutations update the list?**
-Same flow: `saveJson` / DELETE, then `setData` → `queryClient.setQueryData`. `setData` now takes only an updater function, and `prev` is `undefined` (was `null`) before data loads. No invalidation or `useMutation` yet; the server response is applied directly.
+Same flow: `useCollection` sends the request (`request`), then `setData` → `queryClient.setQueryData`. `setData` now takes only an updater function, and `prev` is `undefined` (was `null`) before data loads. No invalidation or `useMutation` yet; the server response is applied directly.
 
 **Q: Why clear the cache on sign out / 401?**
-Data is per-user ([07](07-scoping.md)). Without `queryClient.clear()`, the next user would briefly see the previous user's cached topics. Tested for sign out only (the 401 path calls the same `clear()`, untested): sign out, sign in, list shows "Loading topics…", not old rows.
+Data is per-user ([07](07-scoping.md)). Without clearing the cache (`useSession` does it on any signed-in → signed-out transition), the next user would briefly see the previous user's cached topics. Tested for sign out only (the 401 path ends the Session the same way, so it clears too, untested): sign out, sign in, list shows "Loading topics…", not old rows.
 
 **Q: Where is the `QueryClientProvider`?**
 `main.tsx` in the app; `renderApp` in tests (fresh client per render, so no cache leaks between tests).
