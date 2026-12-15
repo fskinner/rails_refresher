@@ -12,6 +12,24 @@ RSpec.describe "/api/topics", type: :request do
     end
   end
 
+  describe "GET /api/topics/:id" do
+    it "shows a topic" do
+      post "/api/topics", params: { topic: { title: "React hooks" } }, as: :json
+      id = response.parsed_body["id"]
+
+      get "/api/topics/#{id}"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include("id" => id, "title" => "React hooks")
+    end
+
+    it "returns 404 for an unknown id" do
+      get "/api/topics/0"
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe "POST /api/topics" do
     it "creates a topic" do
       post "/api/topics", params: { topic: { title: "ActiveRecord" } }, as: :json
