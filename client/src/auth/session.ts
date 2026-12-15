@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useSyncExternalStore } from 'react'
-import { type Result, request } from '../utils/request'
+import { type Result, postRequest } from '../utils/request'
 import { clearToken, getToken, setToken, subscribe } from './tokenStore'
 
 const copy = {
@@ -14,11 +14,11 @@ async function signIn(
   password: string,
 ): Promise<Result> {
   const { url, failure } = copy[mode]
-  const result = await request<{ token: string }>(url, {
-    method: 'POST',
-    body: { user: { email, password } },
+  const result = await postRequest<{ token: string }>(
+    url,
+    { user: { email, password } },
     failure,
-  })
+  )
   if ('error' in result) {
     return result.status === 401
       ? { error: 'Invalid email or password' }
@@ -29,7 +29,7 @@ async function signIn(
 }
 
 // Signed-in state plus sign-in/out. Any signed-in -> signed-out transition
-// (explicit, or a 401 from `request`) also clears the query cache.
+// (explicit, or a 401 from a request) also clears the query cache.
 export function useSession() {
   const queryClient = useQueryClient()
   const signedIn = useSyncExternalStore(subscribe, () => getToken() !== null)

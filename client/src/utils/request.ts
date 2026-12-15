@@ -4,39 +4,96 @@ import { formatErrors } from '../topics/types'
 export type Result = { error: string } | { ok: true }
 export type Reply<T> = { data: T } | { error: string; status: number }
 
-// JSON request to the API. Adds the Bearer token when there is one; a 401
-// on a token'd request ends the Session. Never throws: a 422 yields the
-// formatted field errors, anything else not ok (or a network failure,
-// status 0) yields `failure`. A 204 yields `data: undefined`.
-export async function request<T>(
+const DEFAULT_FAILURE = 'Request failed'
+
+// Shared by every request below. Adds the Bearer token when there is one; a
+// 401 on a token'd request ends the Session. Resolves to undefined on a
+// network failure.
+async function send(
   url: string,
-  {
-    method = 'GET',
-    body,
-    failure = 'Request failed',
-  }: { method?: string; body?: unknown; failure?: string } = {},
-): Promise<Reply<T>> {
+  init: RequestInit,
+): Promise<Response | undefined> {
   const token = getToken()
-  const headers = new Headers()
+  const headers = new Headers(init.headers)
   if (token) headers.set('Authorization', `Bearer ${token}`)
-  if (body !== undefined) headers.set('Content-Type', 'application/json')
   try {
-    const res = await fetch(url, {
-      method,
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
+    const res = await fetch(url, { ...init, headers })
     if (res.status === 401 && token) clearToken()
-    if (res.status === 422) {
-      const { errors } = (await res.json()) as {
-        errors: Record<string, string[]>
-      }
-      return { error: formatErrors(errors), status: res.status }
-    }
-    if (!res.ok) return { error: failure, status: res.status }
-    const data = res.status === 204 ? undefined : await res.json()
-    return { data: data as T }
+    return res
   } catch {
-    return { error: failure, status: 0 }
+    return undefined
   }
+}
+
+// Never throws: anything not ok (or a network failure, status 0) yields
+// `failure`.
+async function parseResponse<T>(
+  res: Response | undefined,
+  failure: string,
+): Promise<Reply<T>> {
+  if (!res) return { error: failure, status: 0 }
+  if (!res.ok) return { error: failure, status: res.status }
+  try {
+    return { data: (await res.json()) as T }
+  } catch {
+    return { error: failure, status: res.status }
+  }
+}
+
+export async function getRequest<T>(
+  url: string,
+  failure = DEFAULT_FAILURE,
+): Promise<Reply<T>> {
+  const res = await send(url, { method: 'GET' })
+  return parseResponse<T>(res, failure)
+}
+
+// A 422 yields the formatted field errors.
+export async function postRequest<T>(
+  url: string,
+  body: unknown,
+  failure = DEFAULT_FAILURE,
+): Promise<Reply<T>> {
+  const res = await send(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (res?.status === 422) {
+    const { errors } = (await res.json()) as {
+      errors: Record<string, string[]>
+    }
+    return { error: formatErrors(errors), status: res.status }
+  }
+  return parseResponse<T>(res, failure)
+}
+
+// A 422 yields the formatted field errors.
+export async function patchRequest<T>(
+  url: string,
+  body: unknown,
+  failure = DEFAULT_FAILURE,
+): Promise<Reply<T>> {
+  const res = await send(url, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (res?.status === 422) {
+    const { errors } = (await res.json()) as {
+      errors: Record<string, string[]>
+    }
+    return { error: formatErrors(errors), status: res.status }
+  }
+  return parseResponse<T>(res, failure)
+}
+
+// A 204 yields `data: undefined`.
+export async function deleteRequest(
+  url: string,
+  failure = DEFAULT_FAILURE,
+): Promise<Reply<undefined>> {
+  const res = await send(url, { method: 'DELETE' })
+  if (res?.status === 204) return { data: undefined }
+  return parseResponse<undefined>(res, failure)
 }
