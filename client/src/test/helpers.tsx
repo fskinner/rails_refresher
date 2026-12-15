@@ -1,7 +1,8 @@
 import { render } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
+import { HttpResponse, http } from 'msw'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
+import type { Note } from '../topics/types'
 import { server } from './server'
 
 export type Topic = { id: number; title: string }
@@ -16,8 +17,6 @@ export function renderApp(path = '/', { signedIn = true } = {}) {
     </MemoryRouter>,
   )
 }
-
-import type { Note } from '../topics/types'
 
 type NoteBody = { note: { question?: string; answer?: string } }
 

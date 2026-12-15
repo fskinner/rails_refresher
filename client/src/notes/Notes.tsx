@@ -1,6 +1,6 @@
+import { type FormEvent, useState } from 'react'
 import { apiFetch } from '../auth/token'
-import { useState, type FormEvent } from 'react'
-import { formatErrors, type Note } from '../topics/types'
+import { type Note, formatErrors } from '../topics/types'
 import { useFetch } from '../topics/useFetch'
 
 type Draft = { question: string; answer: string }

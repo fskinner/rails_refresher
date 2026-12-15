@@ -1,7 +1,7 @@
-import { apiFetch } from '../auth/token'
-import { useState, type FormEvent } from 'react'
+import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
-import { formatErrors, type Topic } from './types'
+import { apiFetch } from '../auth/token'
+import { type Topic, formatErrors } from './types'
 import { useFetch } from './useFetch'
 
 export default function TopicsPage() {

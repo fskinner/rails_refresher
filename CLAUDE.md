@@ -23,3 +23,7 @@ Branch and commit conventions: `docs/agents/git.md`.
 ### Coding standards
 
 Reviewers enforce `CODING_STANDARDS.md`.
+
+### Running tests
+
+API needs Postgres on PATH: see `api/README.md` before running `rspec`.

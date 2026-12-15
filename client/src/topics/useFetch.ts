@@ -1,5 +1,5 @@
+import { type Dispatch, type SetStateAction, useEffect, useState } from 'react'
 import { apiFetch } from '../auth/token'
-import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import type { Status } from './types'
 
 // Fetches JSON on mount / url change. Cleanup drops a stale response so a

@@ -1,9 +1,9 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { HttpResponse, http } from 'msw'
 import { expect, it } from 'vitest'
-import { server } from '../test/server'
 import { mockAuth, mockTopics, renderApp } from '../test/helpers'
+import { server } from '../test/server'
 
 async function fillAndSubmit(
   button: string,
