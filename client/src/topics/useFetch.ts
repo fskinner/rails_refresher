@@ -1,3 +1,4 @@
+import { apiFetch } from '../auth/token'
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import type { Status } from './types'
 
@@ -9,7 +10,7 @@ export function useFetch<T>(url: string) {
 
   useEffect(() => {
     let ignore = false
-    fetch(url)
+    apiFetch(url)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.json() as Promise<T>
