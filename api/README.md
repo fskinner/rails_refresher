@@ -1,24 +1,6 @@
-# README
+# API
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Rails API-only app. Ruby per `.ruby-version`, Postgres.
 
-Things you may want to cover:
-
-* Ruby version
-
-* System dependencies
-
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+- Postgres tools must be on PATH: `export PATH="/opt/homebrew/opt/postgresql@17/bin:$PATH"`.
+- Tests: `bundle exec rspec`. Lint: `bin/rubocop`.

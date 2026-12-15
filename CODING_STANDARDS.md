@@ -4,3 +4,5 @@ Read during review. Mechanical rules live in `.githooks/pre-commit`, not here.
 
 - Trim generated scaffold to RFC scope (`docs/rfc/`): no Docker, Kamal, deploy files.
 - Each slice ships tests at the seams its ticket names, written test-first, plus a Q&A note under `docs/qa/`.
+- Q&A notes are named `NN-slice.md`, NN = slice order (`01-baseline.md`, `02-topics.md`).
+- Columns the model validates for presence get `null: false` in the migration.
