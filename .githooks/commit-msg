@@ -10,6 +10,14 @@ quiet() {
 }
 
 if head -n1 "$1" | grep -q '^Red:'; then
+  # A Red commit holds tests and test support only (docs/agents/git.md).
+  non_test=$(git diff --cached --name-only --diff-filter=ACMRD \
+    | grep -Ev '(\.test\.[jt]sx?$|_spec\.rb$|^api/spec/|^client/src/test/)' || true)
+  if [ -n "$non_test" ]; then
+    echo "Red: commit may only change tests and test support. Move to the green commit:" >&2
+    echo "$non_test" >&2
+    exit 1
+  fi
   exit 0
 fi
 
