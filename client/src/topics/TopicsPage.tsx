@@ -114,7 +114,8 @@ export default function TopicsPage() {
                     </span>
                     {t.matched_note && (
                       <span className="mt-0.5 block truncate text-sm text-ink/60">
-                        <span className="font-medium">Matching note:</span>{' '}
+                        <span className="font-medium">{`${t.matched_notes_count} ${t.matched_notes_count === 1 ? 'matching note' : 'matching notes'}`}</span>{' '}
+                        ·{' '}
                         <Highlight
                           text={t.matched_note.question}
                           query={search.trim()}

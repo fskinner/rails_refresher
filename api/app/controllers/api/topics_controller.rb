@@ -4,7 +4,7 @@ module Api
       topics = @current_user.topics.search(params[:q]).order(:id).to_a
       return render json: topics if params[:q].blank?
 
-      render json: topics.map { |t| t.as_json.merge("matched_note" => matched_notes[t.id]) }
+      render json: topics.map { |t| t.as_json.merge(match_info.fetch(t.id, { "matched_note" => nil, "matched_notes_count" => 0 })) }
     end
 
     def show
@@ -36,11 +36,16 @@ module Api
 
     private
 
-    # First matching Note per Topic, so the UI can show why a Topic matched.
-    def matched_notes
-      @matched_notes ||= Note.search(params[:q]).where(topic_id: @current_user.topics.select(:id))
-                             .order(:id).each_with_object({}) do |note, by_topic|
-        by_topic[note.topic_id] ||= note.slice(:id, :question, :answer)
+    # Per Topic: how many Notes match and the first of them, so the UI can show
+    # why a Topic matched. Counts in SQL; only the first notes are loaded.
+    def match_info
+      @match_info ||= begin
+        stats = Note.search(params[:q]).where(topic_id: @current_user.topics.select(:id))
+                    .group(:topic_id).pluck(:topic_id, Arel.sql("COUNT(*)"), Arel.sql("MIN(notes.id)"))
+        firsts = Note.where(id: stats.map(&:last)).index_by(&:topic_id)
+        stats.to_h do |topic_id, count, _|
+          [ topic_id, { "matched_note" => firsts[topic_id].slice(:id, :question, :answer), "matched_notes_count" => count } ]
+        end
       end
     end
 
