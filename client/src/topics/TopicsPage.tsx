@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { apiFetch } from '../auth/token'
+import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
 import { type Topic, formatErrors } from './types'
 import { useFetch } from './useFetch'
 
@@ -84,25 +85,42 @@ export default function TopicsPage() {
 
   return (
     <>
-      <h2 className="mt-8 text-2xl font-semibold">Topics</h2>
+      <h2 className="font-display text-4xl font-extrabold tracking-tight">
+        Topics
+      </h2>
 
-      {status === 'loading' && <p>Loading topics…</p>}
-      {status === 'error' && <p role="alert">Could not load topics</p>}
+      {status === 'loading' && (
+        <p className="mt-6 text-ink/60">Loading topics…</p>
+      )}
+      {status === 'error' && (
+        <p role="alert" className={`mt-6 ${alertBox}`}>
+          Could not load topics
+        </p>
+      )}
       {status === 'ready' && (
-        <ul className="mt-2 list-disc pl-6">
+        <ul className="mt-6 flex flex-col gap-2">
           {topics.map((t) => (
-            <li key={t.id}>
+            <li
+              key={t.id}
+              className="flex items-center justify-between gap-3 rounded-xl border border-ink/10 bg-white px-4 py-3"
+            >
               {editingId === t.id ? (
-                <form onSubmit={handleSave} className="inline-flex gap-2">
+                <form
+                  onSubmit={handleSave}
+                  className="flex w-full items-center gap-2"
+                >
                   <input
                     aria-label="Edit title"
                     value={editTitle}
                     onChange={(e) => setEditTitle(e.target.value)}
-                    className="rounded border px-2 py-1"
+                    className={`${input} flex-1 py-1.5`}
                   />
-                  <button type="submit">Save</button>
+                  <button type="submit" className={rowButton}>
+                    Save
+                  </button>
                   <button
                     type="button"
+                    className={rowButton}
                     onClick={() => {
                       setEditingId(null)
                       setRowError('')
@@ -113,45 +131,65 @@ export default function TopicsPage() {
                 </form>
               ) : (
                 <>
-                  {t.title}{' '}
-                  <Link to={`/topics/${t.id}`} aria-label={`View ${t.title}`}>
-                    View
-                  </Link>{' '}
-                  <button
-                    type="button"
-                    aria-label={`Edit ${t.title}`}
-                    onClick={() => startEdit(t)}
-                  >
-                    Edit
-                  </button>{' '}
-                  <button
-                    type="button"
-                    aria-label={`Delete ${t.title}`}
-                    onClick={() => handleDelete(t.id)}
-                  >
-                    Delete
-                  </button>
+                  <span className="font-display text-lg font-bold tracking-tight">
+                    {t.title}
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1">
+                    <Link
+                      to={`/topics/${t.id}`}
+                      aria-label={`View ${t.title}`}
+                      className={`${rowButton} text-cobalt`}
+                    >
+                      View
+                    </Link>
+                    <button
+                      type="button"
+                      aria-label={`Edit ${t.title}`}
+                      onClick={() => startEdit(t)}
+                      className={rowButton}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Delete ${t.title}`}
+                      onClick={() => handleDelete(t.id)}
+                      className={dangerButton}
+                    >
+                      Delete
+                    </button>
+                  </span>
                 </>
               )}
             </li>
           ))}
         </ul>
       )}
-      {rowError && <p role="alert">{rowError}</p>}
+      {rowError && (
+        <p role="alert" className={`mt-3 ${alertBox}`}>
+          {rowError}
+        </p>
+      )}
 
-      <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-2">
-        <label htmlFor="topic-title">Title</label>
+      <form
+        onSubmit={handleSubmit}
+        className="mt-8 flex flex-col gap-2 border-t border-ink/10 pt-6"
+      >
+        <label htmlFor="topic-title" className="text-sm font-medium">
+          Title
+        </label>
         <input
           id="topic-title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="rounded border px-2 py-1"
+          className={input}
         />
-        {formError && <p role="alert">{formError}</p>}
-        <button
-          type="submit"
-          className="self-start rounded bg-black px-3 py-1 text-white"
-        >
+        {formError && (
+          <p role="alert" className={alertBox}>
+            {formError}
+          </p>
+        )}
+        <button type="submit" className={`mt-1 ${primaryButton}`}>
           Add topic
         </button>
       </form>

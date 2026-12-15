@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router'
 import Notes from '../notes/Notes'
+import { alertBox } from '../ui'
 import type { Topic } from './types'
 import { useFetch } from './useFetch'
 
@@ -13,13 +14,26 @@ function TopicDetail({ id }: { id: string }) {
   const { data: topic, status } = useFetch<Topic>(`/api/topics/${id}`)
 
   return (
-    <section className="mt-8">
-      <Link to="/">← Back to topics</Link>
-      {status === 'loading' && <p>Loading topic…</p>}
-      {status === 'error' && <p role="alert">Could not load topic</p>}
+    <section>
+      <Link
+        to="/"
+        className="text-sm font-medium text-cobalt underline-offset-4 hover:underline"
+      >
+        ← Back to topics
+      </Link>
+      {status === 'loading' && (
+        <p className="mt-6 text-ink/60">Loading topic…</p>
+      )}
+      {status === 'error' && (
+        <p role="alert" className={`mt-6 ${alertBox}`}>
+          Could not load topic
+        </p>
+      )}
       {status === 'ready' && topic && (
         <>
-          <h2 className="text-2xl font-semibold">{topic.title}</h2>
+          <h2 className="mt-3 font-display text-4xl font-extrabold tracking-tight">
+            {topic.title}
+          </h2>
           <Notes topicId={id} />
         </>
       )}
