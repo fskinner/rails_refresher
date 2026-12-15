@@ -54,15 +54,16 @@ export function mockTopics(
     http.get('/api/topics', ({ request }) => {
       const q = new URL(request.url).searchParams.get('q')?.trim().toLowerCase()
       const has = (text: string) => text.toLowerCase().includes(q!)
-      return HttpResponse.json(
-        q
-          ? topics.filter(
-              (t) =>
-                has(t.title) ||
-                notesFor(t.id).some((n) => has(n.question) || has(n.answer)),
-            )
-          : topics,
-      )
+      if (!q) return HttpResponse.json(topics)
+      const found = topics.flatMap((t) => {
+        const note = notesFor(t.id).find(
+          (n) => has(n.question) || has(n.answer),
+        )
+        return has(t.title) || note
+          ? [{ ...t, matched_note: note ?? null }]
+          : []
+      })
+      return HttpResponse.json(found)
     }),
     http.get('/api/topics/:id', ({ params }) => {
       const found = topics.find((t) => t.id === Number(params.id))

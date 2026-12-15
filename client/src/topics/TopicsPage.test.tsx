@@ -180,3 +180,42 @@ it('shows an empty-result state when nothing matches, and recovers on clear', as
   expect(await screen.findByText('React hooks')).toBeInTheDocument()
   expect(screen.queryByText(/No topics match/)).not.toBeInTheDocument()
 })
+
+it('shows the matching note under a topic that matched through a note', async () => {
+  mockTopics(
+    [
+      { id: 1, title: 'Mountain' },
+      { id: 2, title: 'Tall trees' },
+    ],
+    { 1: [{ id: 1, question: 'Height?', answer: 'Super tall' }] },
+  )
+  const user = userEvent.setup()
+  renderApp()
+  await screen.findByText('Mountain')
+
+  await user.type(screen.getByLabelText('Search topics'), 'tall')
+
+  const mountain = (await screen.findByText('Mountain')).closest('li')!
+  await waitFor(() => expect(mountain).toHaveTextContent('Height?'))
+  expect(mountain).toHaveTextContent('Super tall')
+  expect(screen.getByText('tall', { selector: 'mark' })).toBeInTheDocument()
+  const trees = screen.getByText('Tall trees').closest('li')!
+  expect(trees).not.toHaveTextContent('Matching note')
+})
+
+it('hides the matching note once the search is cleared', async () => {
+  mockTopics([{ id: 1, title: 'Mountain' }], {
+    1: [{ id: 1, question: 'Height?', answer: 'Super tall' }],
+  })
+  const user = userEvent.setup()
+  renderApp()
+  await screen.findByText('Mountain')
+
+  await user.type(screen.getByLabelText('Search topics'), 'tall')
+  await screen.findByText('Height?', { exact: false })
+  await user.clear(screen.getByLabelText('Search topics'))
+
+  await waitFor(() =>
+    expect(screen.queryByText(/Height\?/)).not.toBeInTheDocument(),
+  )
+})

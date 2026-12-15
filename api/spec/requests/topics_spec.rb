@@ -39,6 +39,28 @@ RSpec.describe "/api/topics", type: :request do
       expect(response.parsed_body.map { |t| t["title"] }).to eq([ "A", "B" ])
     end
 
+    it "includes the first matching note on topics matched through a note" do
+      topic = signed_in_user.topics.create!(title: "Mountain")
+      topic.notes.create!(question: "Weight?", answer: "heavy")
+      note = topic.notes.create!(question: "Height?", answer: "Super tall")
+      topic.notes.create!(question: "Tall?", answer: "yes")
+      signed_in_user.topics.create!(title: "Tall trees")
+
+      get "/api/topics", params: { q: "tall" }
+
+      mountain, trees = response.parsed_body
+      expect(mountain["matched_note"]).to eq("id" => note.id, "question" => "Height?", "answer" => "Super tall")
+      expect(trees["matched_note"]).to be_nil
+    end
+
+    it "omits matched_note without a query" do
+      signed_in_user.topics.create!(title: "Mountain")
+
+      get "/api/topics"
+
+      expect(response.parsed_body.first).not_to have_key("matched_note")
+    end
+
     it "treats % and _ literally" do
       signed_in_user.topics.create!(title: "100% sure")
       signed_in_user.topics.create!(title: "plain")
