@@ -14,8 +14,29 @@ export function renderApp(path = '/') {
   )
 }
 
-export function mockTopics(initial: Topic[] = []) {
+import type { Note } from '../topics/types'
+
+type NoteBody = { note: { question?: string; answer?: string } }
+
+function blankErrors(note: NoteBody['note'], partial: boolean) {
+  const errors: Record<string, string[]> = {}
+  for (const field of ['question', 'answer'] as const) {
+    const value = note[field]
+    if (partial ? value !== undefined && !value.trim() : !value?.trim())
+      errors[field] = ["can't be blank"]
+  }
+  return Object.keys(errors).length ? errors : null
+}
+
+export function mockTopics(
+  initial: Topic[] = [],
+  initialNotes: Record<number, Note[]> = {},
+) {
   const topics = [...initial]
+  const notes: Record<number, Note[]> = {}
+  for (const [k, v] of Object.entries(initialNotes)) notes[Number(k)] = [...v]
+  let nextNoteId = 1000
+  const notesFor = (topicId: unknown) => (notes[Number(topicId)] ??= [])
   server.use(
     http.get('/api/hello', () =>
       HttpResponse.json({ message: 'fskinner study' }),
@@ -56,6 +77,43 @@ export function mockTopics(initial: Topic[] = []) {
       const i = topics.findIndex((t) => t.id === Number(params.id))
       if (i === -1) return new HttpResponse(null, { status: 404 })
       topics.splice(i, 1)
+      delete notes[Number(params.id)]
+      return new HttpResponse(null, { status: 204 })
+    }),
+    http.get('/api/topics/:topicId/notes', ({ params }) =>
+      HttpResponse.json(notesFor(params.topicId)),
+    ),
+    http.post('/api/topics/:topicId/notes', async ({ params, request }) => {
+      const { note } = (await request.json()) as NoteBody
+      const errors = blankErrors(note, false)
+      if (errors) return HttpResponse.json({ errors }, { status: 422 })
+      const created = {
+        id: nextNoteId++,
+        question: note.question!,
+        answer: note.answer!,
+      }
+      notesFor(params.topicId).push(created)
+      return HttpResponse.json(created, { status: 201 })
+    }),
+    http.patch(
+      '/api/topics/:topicId/notes/:id',
+      async ({ params, request }) => {
+        const { note } = (await request.json()) as NoteBody
+        const existing = notesFor(params.topicId).find(
+          (n) => n.id === Number(params.id),
+        )
+        if (!existing) return new HttpResponse(null, { status: 404 })
+        const errors = blankErrors(note, true)
+        if (errors) return HttpResponse.json({ errors }, { status: 422 })
+        Object.assign(existing, note)
+        return HttpResponse.json(existing)
+      },
+    ),
+    http.delete('/api/topics/:topicId/notes/:id', ({ params }) => {
+      const list = notesFor(params.topicId)
+      const i = list.findIndex((n) => n.id === Number(params.id))
+      if (i === -1) return new HttpResponse(null, { status: 404 })
+      list.splice(i, 1)
       return new HttpResponse(null, { status: 204 })
     }),
   )

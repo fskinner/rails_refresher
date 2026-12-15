@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router'
+import Notes from '../notes/Notes'
 import type { Topic } from './types'
 import { useFetch } from './useFetch'
 
@@ -17,7 +18,10 @@ function TopicDetail({ id }: { id: string }) {
       {status === 'loading' && <p>Loading topic…</p>}
       {status === 'error' && <p role="alert">Could not load topic</p>}
       {status === 'ready' && topic && (
-        <h2 className="text-2xl font-semibold">{topic.title}</h2>
+        <>
+          <h2 className="text-2xl font-semibold">{topic.title}</h2>
+          <Notes topicId={id} />
+        </>
       )}
     </section>
   )
