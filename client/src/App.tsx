@@ -42,13 +42,24 @@ export default function App() {
       <Route
         element={
           token ? (
-            <main className="mx-auto max-w-xl p-6">
-              <h1 className="text-4xl font-bold">{message}</h1>
-              <button onClick={signOut} className="mt-2 underline">
-                Sign out
-              </button>
-              <Outlet />
-            </main>
+            <div className="min-h-screen bg-paper text-ink">
+              <header className="bg-ink text-paper">
+                <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
+                  <h1 className="font-display text-xl font-bold tracking-tight">
+                    {message}
+                  </h1>
+                  <button
+                    onClick={signOut}
+                    className="rounded-md px-3 py-1.5 text-sm font-medium text-paper/80 transition hover:bg-paper/10 hover:text-paper focus-visible:outline-2 focus-visible:outline-highlight"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              </header>
+              <main className="mx-auto max-w-3xl px-6 py-10">
+                <Outlet />
+              </main>
+            </div>
           ) : (
             <Navigate to="/sign-in" replace />
           )
