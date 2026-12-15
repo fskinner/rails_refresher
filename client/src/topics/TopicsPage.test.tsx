@@ -238,3 +238,56 @@ it('says "1 matching note" for a single match', async () => {
 
   expect(await screen.findByText('1 matching note')).toBeInTheDocument()
 })
+
+const many = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({
+    id: i + 1,
+    title: `Topic ${String(i + 1).padStart(2, '0')}`,
+  }))
+
+it('pages through topics with Previous and Next', async () => {
+  mockTopics(many(25))
+  const user = userEvent.setup()
+  renderApp()
+
+  expect(await screen.findByText('Topic 01')).toBeInTheDocument()
+  expect(screen.getByText('Topic 10')).toBeInTheDocument()
+  expect(screen.queryByText('Topic 11')).not.toBeInTheDocument()
+  expect(screen.getByText('Page 1 of 3')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled()
+
+  await user.click(screen.getByRole('button', { name: 'Next' }))
+
+  expect(await screen.findByText('Topic 11')).toBeInTheDocument()
+  expect(screen.queryByText('Topic 01')).not.toBeInTheDocument()
+  expect(screen.getByText('Page 2 of 3')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Next' }))
+  expect(await screen.findByText('Topic 25')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+
+  await user.click(screen.getByRole('button', { name: 'Previous' }))
+  expect(await screen.findByText('Page 2 of 3')).toBeInTheDocument()
+})
+
+it('hides paging controls when everything fits on one page', async () => {
+  mockTopics(many(3))
+  renderApp()
+
+  await screen.findByText('Topic 03')
+
+  expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
+})
+
+it('returns to page 1 when the search changes', async () => {
+  mockTopics(many(25))
+  const user = userEvent.setup()
+  renderApp()
+
+  await user.click(await screen.findByRole('button', { name: 'Next' }))
+  await screen.findByText('Topic 11')
+  await user.type(screen.getByLabelText('Search topics'), 'Topic 0')
+
+  expect(await screen.findByText('Topic 01')).toBeInTheDocument()
+  expect(screen.queryByText(/^Page /)).not.toBeInTheDocument()
+})
