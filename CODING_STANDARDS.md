@@ -7,3 +7,4 @@ Read during review. Mechanical rules live in `.githooks/pre-commit`, not here.
 - Q&A notes are named `NN-slice.md`, NN = slice order (`01-baseline.md`, `02-topics.md`).
 - Columns the model validates for presence get `null: false` in the migration.
 - Q&A notes describe behaviour the code actually has; check each claim against the diff.
+- Client tests: one file per feature next to its code (`src/topics/TopicsPage.test.tsx`), all rendering `<App />` via `renderApp(path)` from `src/test/helpers.tsx` (App-level seam, not per-component). Shared MSW mocks live in helpers.
