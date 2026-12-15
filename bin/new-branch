@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # Usage: bin/new-branch <type>/<slice>   e.g. bin/new-branch feat/notes
+# type is feat or chore (docs/agents/git.md).
 set -euo pipefail
 [ $# -eq 1 ] || { echo "usage: bin/new-branch <type>/<slice>" >&2; exit 1; }
+case "$1" in
+  feat/?*|chore/?*) ;;
+  *) echo "new-branch: '$1' must be feat/<slice> or chore/<slice> (docs/agents/git.md)" >&2; exit 1 ;;
+esac
 git fetch origin
 git switch -c "$1" origin/main

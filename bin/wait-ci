@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Usage: bin/wait-ci   Waits for the CI run on HEAD of the pushed branch.
+# Exits 0 on success, 1 on any other conclusion. A fresh push takes a few
+# seconds to register a run, so this polls for it first.
+set -euo pipefail
+sha=$(git rev-parse HEAD)
+branch=$(git branch --show-current)
+run_field() {
+  gh run list --branch "$branch" --limit 10 --json headSha,"$1" \
+    -q ".[] | select(.headSha == \"$sha\") | .$1" 2>/dev/null | head -1
+}
+until [ "$(run_field status)" = "completed" ]; do sleep 5; done
+conclusion=$(run_field conclusion)
+echo "CI on ${sha:0:7}: $conclusion"
+[ "$conclusion" = "success" ]
