@@ -30,29 +30,33 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto max-w-xl p-6">
-      <h1 className="text-4xl font-bold">{message}</h1>
-      {token && (
-        <button onClick={signOut} className="mt-2 underline">
-          Sign out
-        </button>
-      )}
-      <Routes>
-        <Route
-          path="/sign-in"
-          element={<AuthForm mode="sign-in" onToken={signIn} />}
-        />
-        <Route
-          path="/sign-up"
-          element={<AuthForm mode="sign-up" onToken={signIn} />}
-        />
-        <Route
-          element={token ? <Outlet /> : <Navigate to="/sign-in" replace />}
-        >
-          <Route path="/" element={<TopicsPage />} />
-          <Route path="/topics/:id" element={<TopicDetailPage />} />
-        </Route>
-      </Routes>
-    </main>
+    <Routes>
+      <Route
+        path="/sign-in"
+        element={<AuthForm mode="sign-in" onToken={signIn} />}
+      />
+      <Route
+        path="/sign-up"
+        element={<AuthForm mode="sign-up" onToken={signIn} />}
+      />
+      <Route
+        element={
+          token ? (
+            <main className="mx-auto max-w-xl p-6">
+              <h1 className="text-4xl font-bold">{message}</h1>
+              <button onClick={signOut} className="mt-2 underline">
+                Sign out
+              </button>
+              <Outlet />
+            </main>
+          ) : (
+            <Navigate to="/sign-in" replace />
+          )
+        }
+      >
+        <Route path="/" element={<TopicsPage />} />
+        <Route path="/topics/:id" element={<TopicDetailPage />} />
+      </Route>
+    </Routes>
   )
 }
