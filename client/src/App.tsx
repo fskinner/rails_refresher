@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router'
 import AuthForm from './auth/AuthForm'
@@ -9,6 +10,7 @@ export default function App() {
   const [message, setMessage] = useState('')
   const [token, setTokenState] = useState(getToken())
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
   useEffect(() => {
     fetch('/api/hello')
@@ -16,7 +18,14 @@ export default function App() {
       .then((data: { message: string }) => setMessage(data.message))
   }, [])
 
-  useEffect(() => onUnauthorized(() => setTokenState(null)), [])
+  useEffect(
+    () =>
+      onUnauthorized(() => {
+        queryClient.clear()
+        setTokenState(null)
+      }),
+    [queryClient],
+  )
 
   function signIn(newToken: string) {
     setToken(newToken)
@@ -26,6 +35,7 @@ export default function App() {
 
   function signOut() {
     clearToken()
+    queryClient.clear()
     setTokenState(null)
   }
 

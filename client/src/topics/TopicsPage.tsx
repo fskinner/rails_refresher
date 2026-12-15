@@ -4,10 +4,10 @@ import { apiFetch } from '../auth/token'
 import { saveJson } from '../saveJson'
 import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
 import type { Topic } from './types'
-import { useFetch } from './useFetch'
+import { useApiQuery } from './useApiQuery'
 
 export default function TopicsPage() {
-  const { data, setData, status } = useFetch<Topic[]>('/api/topics')
+  const { data, setData, status } = useApiQuery<Topic[]>('/api/topics')
   const topics = data ?? []
   const [title, setTitle] = useState('')
   const [formError, setFormError] = useState('')

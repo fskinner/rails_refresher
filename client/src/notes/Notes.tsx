@@ -2,7 +2,7 @@ import { type FormEvent, useState } from 'react'
 import { apiFetch } from '../auth/token'
 import { saveJson } from '../saveJson'
 import type { Note } from '../topics/types'
-import { useFetch } from '../topics/useFetch'
+import { useApiQuery } from '../topics/useApiQuery'
 import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
 
 type Draft = { question: string; answer: string }
@@ -11,7 +11,7 @@ const empty: Draft = { question: '', answer: '' }
 
 export default function Notes({ topicId }: { topicId: string }) {
   const base = `/api/topics/${topicId}/notes`
-  const { data, setData, status } = useFetch<Note[]>(base)
+  const { data, setData, status } = useApiQuery<Note[]>(base)
   const notes = data ?? []
   const [draft, setDraft] = useState<Draft>(empty)
   const [formError, setFormError] = useState('')
