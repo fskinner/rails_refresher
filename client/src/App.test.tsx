@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
@@ -23,6 +23,25 @@ function mockTopics(initial: Topic[] = []) {
       const created = { id: topics.length + 1, title: topic.title }
       topics.push(created)
       return HttpResponse.json(created, { status: 201 })
+    }),
+    http.patch('/api/topics/:id', async ({ params, request }) => {
+      const { topic } = (await request.json()) as { topic: { title: string } }
+      const existing = topics.find((t) => t.id === Number(params.id))
+      if (!existing) return new HttpResponse(null, { status: 404 })
+      if (!topic.title.trim()) {
+        return HttpResponse.json(
+          { errors: { title: ["can't be blank"] } },
+          { status: 422 },
+        )
+      }
+      existing.title = topic.title
+      return HttpResponse.json(existing)
+    }),
+    http.delete('/api/topics/:id', ({ params }) => {
+      const i = topics.findIndex((t) => t.id === Number(params.id))
+      if (i === -1) return new HttpResponse(null, { status: 404 })
+      topics.splice(i, 1)
+      return new HttpResponse(null, { status: 204 })
     }),
   )
 }
@@ -76,4 +95,59 @@ it('shows a validation error for a blank title', async () => {
   await user.click(await screen.findByRole('button', { name: 'Add topic' }))
 
   expect(await screen.findByRole('alert')).toHaveTextContent("Title can't be blank")
+})
+
+it('renames a topic', async () => {
+  mockTopics([{ id: 1, title: 'React hooks' }])
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(await screen.findByRole('button', { name: 'Edit React hooks' }))
+  const input = screen.getByLabelText('Edit title')
+  await user.clear(input)
+  await user.type(input, 'React state')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(await screen.findByText('React state')).toBeInTheDocument()
+  expect(screen.queryByText('React hooks')).not.toBeInTheDocument()
+  expect(screen.queryByLabelText('Edit title')).not.toBeInTheDocument()
+})
+
+it('shows a validation error when renaming to blank', async () => {
+  mockTopics([{ id: 1, title: 'React hooks' }])
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(await screen.findByRole('button', { name: 'Edit React hooks' }))
+  await user.clear(screen.getByLabelText('Edit title'))
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent("Title can't be blank")
+  expect(screen.getByLabelText('Edit title')).toBeInTheDocument()
+})
+
+it('deletes a topic', async () => {
+  mockTopics([
+    { id: 1, title: 'React hooks' },
+    { id: 2, title: 'ActiveRecord' },
+  ])
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(await screen.findByRole('button', { name: 'Delete React hooks' }))
+
+  await waitFor(() => expect(screen.queryByText('React hooks')).not.toBeInTheDocument())
+  expect(screen.getByText('ActiveRecord')).toBeInTheDocument()
+})
+
+it('shows an error when deleting an unknown topic', async () => {
+  mockTopics([{ id: 1, title: 'React hooks' }])
+  server.use(http.delete('/api/topics/:id', () => new HttpResponse(null, { status: 404 })))
+  const user = userEvent.setup()
+  render(<App />)
+
+  await user.click(await screen.findByRole('button', { name: 'Delete React hooks' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not delete topic')
+  expect(screen.getByText('React hooks')).toBeInTheDocument()
 })
