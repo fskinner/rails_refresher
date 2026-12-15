@@ -14,7 +14,7 @@ export function renderApp(path = '/') {
   )
 }
 
-export type Note = { id: number; question: string; answer: string }
+import type { Note } from '../topics/types'
 
 type NoteBody = { note: { question?: string; answer?: string } }
 

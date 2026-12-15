@@ -94,6 +94,14 @@ RSpec.describe "/api/topics/:topic_id/notes", type: :request do
       expect(response.parsed_body).to eq([])
     end
 
+    it "returns 404 for a note under another topic" do
+      note = Topic.create!(title: "Other").notes.create!(question: "Q", answer: "A")
+
+      delete "/api/topics/#{topic.id}/notes/#{note.id}"
+
+      expect(response).to have_http_status(:not_found)
+    end
+
     it "returns 404 for an unknown note" do
       delete "/api/topics/#{topic.id}/notes/0"
 

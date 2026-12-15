@@ -1,14 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { formatErrors } from '../topics/types'
+import { formatErrors, type Note } from '../topics/types'
 import { useFetch } from '../topics/useFetch'
 
-type Note = { id: number; question: string; answer: string }
 type Draft = { question: string; answer: string }
 
 const empty: Draft = { question: '', answer: '' }
 
-// Sends a note write. Returns the saved note, or an error message to show.
-async function send(
+// Creates or updates a note. Returns the saved note, or an error message to show.
+async function saveNote(
   url: string,
   method: 'POST' | 'PATCH',
   draft: Draft,
@@ -46,7 +45,7 @@ export default function Notes({ topicId }: { topicId: string }) {
   async function handleAdd(e: FormEvent) {
     e.preventDefault()
     setFormError('')
-    const result = await send(base, 'POST', draft, 'Could not create note')
+    const result = await saveNote(base, 'POST', draft, 'Could not create note')
     if ('error' in result) return setFormError(result.error)
     setData((prev) => [...(prev ?? []), result.note])
     setDraft(empty)
@@ -61,7 +60,7 @@ export default function Notes({ topicId }: { topicId: string }) {
   async function handleSave(e: FormEvent) {
     e.preventDefault()
     setRowError('')
-    const result = await send(
+    const result = await saveNote(
       `${base}/${editingId}`,
       'PATCH',
       editDraft,
@@ -80,6 +79,7 @@ export default function Notes({ topicId }: { topicId: string }) {
       const res = await fetch(`${base}/${id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       setData((prev) => (prev ?? []).filter((n) => n.id !== id))
+      if (editingId === id) setEditingId(null)
     } catch {
       setRowError('Could not delete note')
     }
@@ -153,29 +153,31 @@ export default function Notes({ topicId }: { topicId: string }) {
       )}
       {rowError && <p role="alert">{rowError}</p>}
 
-      <form onSubmit={handleAdd} className="mt-4 flex flex-col gap-2">
-        <label htmlFor="note-question">Question</label>
-        <input
-          id="note-question"
-          value={draft.question}
-          onChange={(e) => setDraft({ ...draft, question: e.target.value })}
-          className="rounded border px-2 py-1"
-        />
-        <label htmlFor="note-answer">Answer</label>
-        <textarea
-          id="note-answer"
-          value={draft.answer}
-          onChange={(e) => setDraft({ ...draft, answer: e.target.value })}
-          className="rounded border px-2 py-1"
-        />
-        {formError && <p role="alert">{formError}</p>}
-        <button
-          type="submit"
-          className="self-start rounded bg-black px-3 py-1 text-white"
-        >
-          Add note
-        </button>
-      </form>
+      {status === 'ready' && (
+        <form onSubmit={handleAdd} className="mt-4 flex flex-col gap-2">
+          <label htmlFor="note-question">Question</label>
+          <input
+            id="note-question"
+            value={draft.question}
+            onChange={(e) => setDraft({ ...draft, question: e.target.value })}
+            className="rounded border px-2 py-1"
+          />
+          <label htmlFor="note-answer">Answer</label>
+          <textarea
+            id="note-answer"
+            value={draft.answer}
+            onChange={(e) => setDraft({ ...draft, answer: e.target.value })}
+            className="rounded border px-2 py-1"
+          />
+          {formError && <p role="alert">{formError}</p>}
+          <button
+            type="submit"
+            className="self-start rounded bg-black px-3 py-1 text-white"
+          >
+            Add note
+          </button>
+        </form>
+      )}
     </section>
   )
 }
