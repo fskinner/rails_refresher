@@ -1,16 +1,16 @@
-import { useEffect, useState } from "react";
-import { Route, Routes } from "react-router";
-import TopicDetailPage from "./topics/TopicDetailPage";
-import TopicsPage from "./topics/TopicsPage";
+import { useEffect, useState } from 'react'
+import { Route, Routes } from 'react-router'
+import TopicDetailPage from './topics/TopicDetailPage'
+import TopicsPage from './topics/TopicsPage'
 
 export default function App() {
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState('')
 
   useEffect(() => {
-    fetch("/api/hello")
+    fetch('/api/hello')
       .then((res) => res.json())
-      .then((data: { message: string }) => setMessage(data.message));
-  }, []);
+      .then((data: { message: string }) => setMessage(data.message))
+  }, [])
 
   return (
     <main className="mx-auto max-w-xl p-6">
@@ -20,5 +20,5 @@ export default function App() {
         <Route path="/topics/:id" element={<TopicDetailPage />} />
       </Routes>
     </main>
-  );
+  )
 }

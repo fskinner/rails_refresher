@@ -30,10 +30,14 @@ it('shows an error when the topic is not found', async () => {
     { id: 1, title: 'React hooks' },
     { id: 2, title: 'ActiveRecord' },
   ])
-  server.use(http.get('/api/topics/:id', () => new HttpResponse(null, { status: 404 })))
+  server.use(
+    http.get('/api/topics/:id', () => new HttpResponse(null, { status: 404 })),
+  )
   renderApp('/topics/1')
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('Could not load topic')
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Could not load topic',
+  )
 })
 
 it('ignores a stale response when navigating between topics quickly', async () => {
@@ -55,7 +59,9 @@ it('ignores a stale response when navigating between topics quickly', async () =
   const user = userEvent.setup()
   renderApp('/topics/1')
   await user.click(screen.getByRole('link', { name: '← Back to topics' }))
-  await user.click(await screen.findByRole('link', { name: 'View ActiveRecord' }))
+  await user.click(
+    await screen.findByRole('link', { name: 'View ActiveRecord' }),
+  )
   expect(
     await screen.findByRole('heading', { level: 2, name: 'ActiveRecord' }),
   ).toBeInTheDocument()
@@ -63,6 +69,10 @@ it('ignores a stale response when navigating between topics quickly', async () =
   releaseFirst()
   await new Promise((r) => setTimeout(r, 50))
 
-  expect(screen.getByRole('heading', { level: 2, name: 'ActiveRecord' })).toBeInTheDocument()
-  expect(screen.queryByRole('heading', { name: 'React hooks' })).not.toBeInTheDocument()
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'ActiveRecord' }),
+  ).toBeInTheDocument()
+  expect(
+    screen.queryByRole('heading', { name: 'React hooks' }),
+  ).not.toBeInTheDocument()
 })

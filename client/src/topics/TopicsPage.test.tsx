@@ -21,7 +21,9 @@ it('shows an error when topics fail to load', async () => {
 
   renderApp()
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('Could not load topics')
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Could not load topics',
+  )
 })
 
 it('creates a topic and shows it in the list', async () => {
@@ -43,7 +45,9 @@ it('shows a validation error for a blank title', async () => {
 
   await user.click(await screen.findByRole('button', { name: 'Add topic' }))
 
-  expect(await screen.findByRole('alert')).toHaveTextContent("Title can't be blank")
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    "Title can't be blank",
+  )
 })
 
 it('renames a topic', async () => {
@@ -51,7 +55,9 @@ it('renames a topic', async () => {
   const user = userEvent.setup()
   renderApp()
 
-  await user.click(await screen.findByRole('button', { name: 'Edit React hooks' }))
+  await user.click(
+    await screen.findByRole('button', { name: 'Edit React hooks' }),
+  )
   const input = screen.getByLabelText('Edit title')
   await user.clear(input)
   await user.type(input, 'React state')
@@ -67,11 +73,15 @@ it('shows a validation error when renaming to blank', async () => {
   const user = userEvent.setup()
   renderApp()
 
-  await user.click(await screen.findByRole('button', { name: 'Edit React hooks' }))
+  await user.click(
+    await screen.findByRole('button', { name: 'Edit React hooks' }),
+  )
   await user.clear(screen.getByLabelText('Edit title'))
   await user.click(screen.getByRole('button', { name: 'Save' }))
 
-  expect(await screen.findByRole('alert')).toHaveTextContent("Title can't be blank")
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    "Title can't be blank",
+  )
   expect(screen.getByLabelText('Edit title')).toBeInTheDocument()
 })
 
@@ -83,20 +93,33 @@ it('deletes a topic', async () => {
   const user = userEvent.setup()
   renderApp()
 
-  await user.click(await screen.findByRole('button', { name: 'Delete React hooks' }))
+  await user.click(
+    await screen.findByRole('button', { name: 'Delete React hooks' }),
+  )
 
-  await waitFor(() => expect(screen.queryByText('React hooks')).not.toBeInTheDocument())
+  await waitFor(() =>
+    expect(screen.queryByText('React hooks')).not.toBeInTheDocument(),
+  )
   expect(screen.getByText('ActiveRecord')).toBeInTheDocument()
 })
 
 it('shows an error when deleting an unknown topic', async () => {
   mockTopics([{ id: 1, title: 'React hooks' }])
-  server.use(http.delete('/api/topics/:id', () => new HttpResponse(null, { status: 404 })))
+  server.use(
+    http.delete(
+      '/api/topics/:id',
+      () => new HttpResponse(null, { status: 404 }),
+    ),
+  )
   const user = userEvent.setup()
   renderApp()
 
-  await user.click(await screen.findByRole('button', { name: 'Delete React hooks' }))
+  await user.click(
+    await screen.findByRole('button', { name: 'Delete React hooks' }),
+  )
 
-  expect(await screen.findByRole('alert')).toHaveTextContent('Could not delete topic')
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Could not delete topic',
+  )
   expect(screen.getByText('React hooks')).toBeInTheDocument()
 })

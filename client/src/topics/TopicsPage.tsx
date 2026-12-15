@@ -1,81 +1,83 @@
-import { useState, type FormEvent } from "react";
-import { Link } from "react-router";
-import { formatErrors, type Topic } from "./types";
-import { useFetch } from "./useFetch";
+import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
+import { formatErrors, type Topic } from './types'
+import { useFetch } from './useFetch'
 
 export default function TopicsPage() {
-  const { data, setData, status } = useFetch<Topic[]>("/api/topics");
-  const topics = data ?? [];
-  const [title, setTitle] = useState("");
-  const [formError, setFormError] = useState("");
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [editTitle, setEditTitle] = useState("");
-  const [rowError, setRowError] = useState("");
+  const { data, setData, status } = useFetch<Topic[]>('/api/topics')
+  const topics = data ?? []
+  const [title, setTitle] = useState('')
+  const [formError, setFormError] = useState('')
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editTitle, setEditTitle] = useState('')
+  const [rowError, setRowError] = useState('')
 
   async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    setFormError("");
+    e.preventDefault()
+    setFormError('')
     try {
-      const res = await fetch("/api/topics", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await fetch('/api/topics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ topic: { title } }),
-      });
+      })
       if (res.status === 422) {
         const { errors } = (await res.json()) as {
-          errors: Record<string, string[]>;
-        };
-        setFormError(formatErrors(errors));
-        return;
+          errors: Record<string, string[]>
+        }
+        setFormError(formatErrors(errors))
+        return
       }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const created = (await res.json()) as Topic;
-      setData((prev) => [...(prev ?? []), created]);
-      setTitle("");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const created = (await res.json()) as Topic
+      setData((prev) => [...(prev ?? []), created])
+      setTitle('')
     } catch {
-      setFormError("Could not create topic");
+      setFormError('Could not create topic')
     }
   }
 
   function startEdit(t: Topic) {
-    setRowError("");
-    setEditingId(t.id);
-    setEditTitle(t.title);
+    setRowError('')
+    setEditingId(t.id)
+    setEditTitle(t.title)
   }
 
   async function handleSave(e: FormEvent) {
-    e.preventDefault();
-    setRowError("");
+    e.preventDefault()
+    setRowError('')
     try {
       const res = await fetch(`/api/topics/${editingId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ topic: { title: editTitle } }),
-      });
+      })
       if (res.status === 422) {
         const { errors } = (await res.json()) as {
-          errors: Record<string, string[]>;
-        };
-        setRowError(formatErrors(errors));
-        return;
+          errors: Record<string, string[]>
+        }
+        setRowError(formatErrors(errors))
+        return
       }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const updated = (await res.json()) as Topic;
-      setData((prev) => (prev ?? []).map((t) => (t.id === updated.id ? updated : t)));
-      setEditingId(null);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const updated = (await res.json()) as Topic
+      setData((prev) =>
+        (prev ?? []).map((t) => (t.id === updated.id ? updated : t)),
+      )
+      setEditingId(null)
     } catch {
-      setRowError("Could not update topic");
+      setRowError('Could not update topic')
     }
   }
 
   async function handleDelete(id: number) {
-    setRowError("");
+    setRowError('')
     try {
-      const res = await fetch(`/api/topics/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setData((prev) => (prev ?? []).filter((t) => t.id !== id));
+      const res = await fetch(`/api/topics/${id}`, { method: 'DELETE' })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      setData((prev) => (prev ?? []).filter((t) => t.id !== id))
     } catch {
-      setRowError("Could not delete topic");
+      setRowError('Could not delete topic')
     }
   }
 
@@ -83,9 +85,9 @@ export default function TopicsPage() {
     <>
       <h2 className="mt-8 text-2xl font-semibold">Topics</h2>
 
-      {status === "loading" && <p>Loading topics…</p>}
-      {status === "error" && <p role="alert">Could not load topics</p>}
-      {status === "ready" && (
+      {status === 'loading' && <p>Loading topics…</p>}
+      {status === 'error' && <p role="alert">Could not load topics</p>}
+      {status === 'ready' && (
         <ul className="mt-2 list-disc pl-6">
           {topics.map((t) => (
             <li key={t.id}>
@@ -101,8 +103,8 @@ export default function TopicsPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setEditingId(null);
-                      setRowError("");
+                      setEditingId(null)
+                      setRowError('')
                     }}
                   >
                     Cancel
@@ -110,17 +112,17 @@ export default function TopicsPage() {
                 </form>
               ) : (
                 <>
-                  {t.title}{" "}
+                  {t.title}{' '}
                   <Link to={`/topics/${t.id}`} aria-label={`View ${t.title}`}>
                     View
-                  </Link>{" "}
+                  </Link>{' '}
                   <button
                     type="button"
                     aria-label={`Edit ${t.title}`}
                     onClick={() => startEdit(t)}
                   >
                     Edit
-                  </button>{" "}
+                  </button>{' '}
                   <button
                     type="button"
                     aria-label={`Delete ${t.title}`}
@@ -153,5 +155,5 @@ export default function TopicsPage() {
         </button>
       </form>
     </>
-  );
+  )
 }

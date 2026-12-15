@@ -17,11 +17,15 @@ export function renderApp(path = '/') {
 export function mockTopics(initial: Topic[] = []) {
   const topics = [...initial]
   server.use(
-    http.get('/api/hello', () => HttpResponse.json({ message: 'fskinner study' })),
+    http.get('/api/hello', () =>
+      HttpResponse.json({ message: 'fskinner study' }),
+    ),
     http.get('/api/topics', () => HttpResponse.json(topics)),
     http.get('/api/topics/:id', ({ params }) => {
       const found = topics.find((t) => t.id === Number(params.id))
-      return found ? HttpResponse.json(found) : new HttpResponse(null, { status: 404 })
+      return found
+        ? HttpResponse.json(found)
+        : new HttpResponse(null, { status: 404 })
     }),
     http.post('/api/topics', async ({ request }) => {
       const { topic } = (await request.json()) as { topic: { title: string } }

@@ -51,7 +51,8 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
       - run: npm ci
-      - run: npx oxlint
+      - run: npm run lint
+      - run: npm run format:check
       - run: npx tsc -b
       - run: npm test
       - run: npm run build
