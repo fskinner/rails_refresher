@@ -3,6 +3,32 @@
   "plugins": ["react", "typescript", "oxc"],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ],
+    "no-restricted-globals": [
+      "error",
+      {
+        "name": "fetch",
+        "message": "Use apiFetch or saveJson."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/auth/**",
+        "src/App.tsx",
+        "src/saveJson.ts",
+        "src/test/**",
+        "src/**/*.test.tsx"
+      ],
+      "rules": {
+        "no-restricted-globals": "off"
+      }
+    }
+  ]
 }

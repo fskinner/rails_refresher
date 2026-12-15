@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { formatErrors } from '../topics/types'
+import { alertBox, input } from '../ui'
 
 type Props = {
   mode: 'sign-in' | 'sign-up'
@@ -78,7 +79,7 @@ export default function AuthForm({ mode, onToken }: Props) {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="rounded-lg border border-ink/20 bg-white px-3.5 py-2.5 text-base font-normal outline-none transition focus:border-cobalt focus:ring-4 focus:ring-cobalt/20"
+              className={`${input} font-normal`}
             />
           </label>
           <label className="flex flex-col gap-1.5 text-sm font-medium">
@@ -87,14 +88,11 @@ export default function AuthForm({ mode, onToken }: Props) {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="rounded-lg border border-ink/20 bg-white px-3.5 py-2.5 text-base font-normal outline-none transition focus:border-cobalt focus:ring-4 focus:ring-cobalt/20"
+              className={`${input} font-normal`}
             />
           </label>
           {error && (
-            <p
-              role="alert"
-              className="rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
-            >
+            <p role="alert" className={alertBox}>
               {error}
             </p>
           )}

@@ -1,8 +1,9 @@
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { apiFetch } from '../auth/token'
+import { saveJson } from '../saveJson'
 import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
-import { type Topic, formatErrors } from './types'
+import type { Topic } from './types'
 import { useFetch } from './useFetch'
 
 export default function TopicsPage() {
@@ -17,26 +18,15 @@ export default function TopicsPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setFormError('')
-    try {
-      const res = await apiFetch('/api/topics', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic: { title } }),
-      })
-      if (res.status === 422) {
-        const { errors } = (await res.json()) as {
-          errors: Record<string, string[]>
-        }
-        setFormError(formatErrors(errors))
-        return
-      }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const created = (await res.json()) as Topic
-      setData((prev) => [...(prev ?? []), created])
-      setTitle('')
-    } catch {
-      setFormError('Could not create topic')
-    }
+    const result = await saveJson<Topic>(
+      '/api/topics',
+      'POST',
+      { topic: { title } },
+      'Could not create topic',
+    )
+    if ('error' in result) return setFormError(result.error)
+    setData((prev) => [...(prev ?? []), result.data])
+    setTitle('')
   }
 
   function startEdit(t: Topic) {
@@ -48,28 +38,18 @@ export default function TopicsPage() {
   async function handleSave(e: FormEvent) {
     e.preventDefault()
     setRowError('')
-    try {
-      const res = await apiFetch(`/api/topics/${editingId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic: { title: editTitle } }),
-      })
-      if (res.status === 422) {
-        const { errors } = (await res.json()) as {
-          errors: Record<string, string[]>
-        }
-        setRowError(formatErrors(errors))
-        return
-      }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const updated = (await res.json()) as Topic
-      setData((prev) =>
-        (prev ?? []).map((t) => (t.id === updated.id ? updated : t)),
-      )
-      setEditingId(null)
-    } catch {
-      setRowError('Could not update topic')
-    }
+    const result = await saveJson<Topic>(
+      `/api/topics/${editingId}`,
+      'PATCH',
+      { topic: { title: editTitle } },
+      'Could not update topic',
+    )
+    if ('error' in result) return setRowError(result.error)
+    const updated = result.data
+    setData((prev) =>
+      (prev ?? []).map((t) => (t.id === updated.id ? updated : t)),
+    )
+    setEditingId(null)
   }
 
   async function handleDelete(id: number) {

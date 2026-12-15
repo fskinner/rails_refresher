@@ -1,38 +1,13 @@
 import { type FormEvent, useState } from 'react'
 import { apiFetch } from '../auth/token'
-import { type Note, formatErrors } from '../topics/types'
+import { saveJson } from '../saveJson'
+import type { Note } from '../topics/types'
 import { useFetch } from '../topics/useFetch'
 import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
 
 type Draft = { question: string; answer: string }
 
 const empty: Draft = { question: '', answer: '' }
-
-// Creates or updates a note. Returns the saved note, or an error message to show.
-async function saveNote(
-  url: string,
-  method: 'POST' | 'PATCH',
-  draft: Draft,
-  failure: string,
-): Promise<{ note: Note } | { error: string }> {
-  try {
-    const res = await apiFetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ note: draft }),
-    })
-    if (res.status === 422) {
-      const { errors } = (await res.json()) as {
-        errors: Record<string, string[]>
-      }
-      return { error: formatErrors(errors) }
-    }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    return { note: (await res.json()) as Note }
-  } catch {
-    return { error: failure }
-  }
-}
 
 export default function Notes({ topicId }: { topicId: string }) {
   const base = `/api/topics/${topicId}/notes`
@@ -47,9 +22,14 @@ export default function Notes({ topicId }: { topicId: string }) {
   async function handleAdd(e: FormEvent) {
     e.preventDefault()
     setFormError('')
-    const result = await saveNote(base, 'POST', draft, 'Could not create note')
+    const result = await saveJson<Note>(
+      base,
+      'POST',
+      { note: draft },
+      'Could not create note',
+    )
     if ('error' in result) return setFormError(result.error)
-    setData((prev) => [...(prev ?? []), result.note])
+    setData((prev) => [...(prev ?? []), result.data])
     setDraft(empty)
   }
 
@@ -62,15 +42,16 @@ export default function Notes({ topicId }: { topicId: string }) {
   async function handleSave(e: FormEvent) {
     e.preventDefault()
     setRowError('')
-    const result = await saveNote(
+    const result = await saveJson<Note>(
       `${base}/${editingId}`,
       'PATCH',
-      editDraft,
+      { note: editDraft },
       'Could not update note',
     )
     if ('error' in result) return setRowError(result.error)
+    const updated = result.data
     setData((prev) =>
-      (prev ?? []).map((n) => (n.id === result.note.id ? result.note : n)),
+      (prev ?? []).map((n) => (n.id === updated.id ? updated : n)),
     )
     setEditingId(null)
   }
