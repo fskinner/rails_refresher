@@ -5,3 +5,4 @@
 - Start every branch from fresh main: `git fetch && git switch -c feat/<slice> origin/main`. Rebase onto `origin/main` before the first push. Unless explicitly told otherwise.
 - Commit red test and green code separately, so review can verify test-first.
 - Red commits start with `Red:`; the commit-msg hook skips tests for them (lint and typecheck still run). Never use `--no-verify`.
+- Merge with `gh pr merge --delete-branch`: removes remote and local branch. Remote auto-deletes anyway (repo setting); if merged elsewhere, `git switch main && git pull && git branch -D <branch>` (squash merges need `-D`).
