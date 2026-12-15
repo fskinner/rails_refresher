@@ -32,7 +32,7 @@ module Api
     private
 
     def set_topic
-      @topic = Topic.find(params[:topic_id])
+      @topic = @current_user.topics.find(params[:topic_id])
     end
 
     def note_params
