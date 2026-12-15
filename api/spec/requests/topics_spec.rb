@@ -58,6 +58,13 @@ RSpec.describe "/api/topics", type: :request do
       expect(titles.size).to eq(20)
     end
 
+    it "returns an empty page for an absurdly large page number" do
+      get "/api/topics", params: { page: "99999999999999999999" }
+
+      expect(response).to have_http_status(:ok)
+      expect(titles).to eq([])
+    end
+
     it "paginates search results, counting only matches" do
       get "/api/topics", params: { q: "T1", size: 4, page: 2 }
 
