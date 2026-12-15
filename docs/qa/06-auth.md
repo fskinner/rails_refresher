@@ -12,8 +12,8 @@ Simple: JS reads it and sets `Authorization: Bearer`. Downside: any XSS can read
 **Q: How do you revoke a JWT?**
 You can't, as implemented: it is stateless, valid until `exp` (1 hour). Sign-out only deletes the client copy; a stolen token still works. Options: short expiry plus refresh tokens, a server-side denylist (`jti`), or a per-user token version checked on each request. All add state. Deleting the user does invalidate their tokens (the user lookup returns nil → 401).
 
-**Q: Why `find_by` then `authenticate` for sign-in, with one error for both failures?**
-401 for unknown email and wrong password alike, so the response doesn't reveal which emails exist. Emails are normalized (strip, downcase) so lookup matches sign-up.
+**Q: Why one error for unknown email and wrong password on sign-in?**
+Both return 401, so sign-in doesn't reveal which emails exist. Emails are normalized (strip, downcase) so lookup matches sign-up. Limits: sign-up returns 422 for a duplicate email (an enumeration leak, accepted for this app), and an unknown email skips the bcrypt check, so response timing differs.
 
 **Q: How does the client handle expiry?**
 `apiFetch` adds the header. On a 401 (with a token sent) it clears `localStorage` and fires an `auth:unauthorized` event; `App` listens, drops its token state, and the route guard renders `<Navigate to="/sign-in">`. Sign-in/up use plain `fetch`: a 401 there means bad credentials, not an expired session.

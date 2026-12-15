@@ -40,6 +40,12 @@ RSpec.describe "authentication", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
+    it "matches the email case-insensitively" do
+      post "/api/sign_in", params: { user: credentials.merge(email: " ME@example.com ") }, as: :json
+
+      expect(response).to have_http_status(:ok)
+    end
+
     it "rejects a wrong password with 401" do
       post "/api/sign_in", params: { user: credentials.merge(password: "nope") }, as: :json
 

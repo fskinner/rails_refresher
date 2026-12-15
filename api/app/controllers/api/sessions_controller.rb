@@ -12,7 +12,7 @@ module Api
     end
 
     def sign_in
-      user = User.find_by(email: credentials[:email].to_s.strip.downcase)
+      user = User.find_by(email: credentials[:email])
       if user&.authenticate(credentials[:password].to_s)
         render json: token_payload(user)
       else
