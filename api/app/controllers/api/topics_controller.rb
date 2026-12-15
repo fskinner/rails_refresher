@@ -4,6 +4,10 @@ module Api
       render json: Topic.order(:id)
     end
 
+    def show
+      render json: Topic.find(params[:id])
+    end
+
     def create
       topic = Topic.new(topic_params)
       if topic.save
