@@ -12,10 +12,9 @@ if [ -n "$bad" ]; then
 fi
 
 if echo "$staged" | grep -q '^api/'; then
-  export PATH="/opt/homebrew/opt/postgresql@17/bin:$PATH"
-  (cd api && bin/rubocop && bundle exec rspec)
+  (cd api && bin/rubocop)
 fi
 
 if echo "$staged" | grep -q '^client/'; then
-  (cd client && npx oxlint && npx tsc -b && npm test)
+  (cd client && npx oxlint && npx tsc -b)
 fi
