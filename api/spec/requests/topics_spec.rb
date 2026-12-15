@@ -91,4 +91,36 @@ RSpec.describe "/api/topics", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  describe "user scoping" do
+    let(:stranger) { User.create!(email: "other@example.com", password: "secret123") }
+    let!(:strangers_topic) { stranger.topics.create!(title: "Secret") }
+
+    it "lists only the signed-in user's topics" do
+      signed_in_user.topics.create!(title: "Mine")
+
+      get "/api/topics"
+
+      expect(response.parsed_body.map { |t| t["title"] }).to eq([ "Mine" ])
+    end
+
+    it "assigns a created topic to the signed-in user" do
+      post "/api/topics", params: { topic: { title: "Mine" } }, as: :json
+
+      expect(Topic.find(response.parsed_body["id"]).user).to eq(signed_in_user)
+    end
+
+    it "404s on another user's topic for show, update, destroy" do
+      get "/api/topics/#{strangers_topic.id}"
+      expect(response).to have_http_status(:not_found)
+
+      patch "/api/topics/#{strangers_topic.id}", params: { topic: { title: "Hacked" } }, as: :json
+      expect(response).to have_http_status(:not_found)
+
+      delete "/api/topics/#{strangers_topic.id}"
+      expect(response).to have_http_status(:not_found)
+
+      expect(strangers_topic.reload.title).to eq("Secret")
+    end
+  end
 end
