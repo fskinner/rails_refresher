@@ -18,11 +18,15 @@ Single-context: one `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agen
 
 ### Git
 
-Branch and commit conventions: `docs/agents/git.md`.
+Branch and commit conventions: `docs/agents/git.md`. New branch: `bin/new-branch <type>/<slice>`.
 
 ### Coding standards
 
 Reviewers enforce `CODING_STANDARDS.md`.
+
+### UI changes
+
+Visual change: look at it in a browser before the PR. See `docs/agents/ui-verification.md`.
 
 ### Running tests
 
