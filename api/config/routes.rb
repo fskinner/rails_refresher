@@ -7,6 +7,8 @@ Rails.application.routes.draw do
 
   namespace :api do
     get "hello", to: "hello#show"
+    post "sign_up", to: "sessions#sign_up"
+    post "sign_in", to: "sessions#sign_in"
     resources :topics, only: %i[index show create update destroy] do
       resources :notes, only: %i[index create update destroy]
     end

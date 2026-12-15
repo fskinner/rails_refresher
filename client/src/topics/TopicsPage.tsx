@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
-import { formatErrors, type Topic } from './types'
+import { apiFetch } from '../auth/token'
+import { type Topic, formatErrors } from './types'
 import { useFetch } from './useFetch'
 
 export default function TopicsPage() {
@@ -16,7 +17,7 @@ export default function TopicsPage() {
     e.preventDefault()
     setFormError('')
     try {
-      const res = await fetch('/api/topics', {
+      const res = await apiFetch('/api/topics', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ topic: { title } }),
@@ -47,7 +48,7 @@ export default function TopicsPage() {
     e.preventDefault()
     setRowError('')
     try {
-      const res = await fetch(`/api/topics/${editingId}`, {
+      const res = await apiFetch(`/api/topics/${editingId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ topic: { title: editTitle } }),
@@ -73,7 +74,7 @@ export default function TopicsPage() {
   async function handleDelete(id: number) {
     setRowError('')
     try {
-      const res = await fetch(`/api/topics/${id}`, { method: 'DELETE' })
+      const res = await apiFetch(`/api/topics/${id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       setData((prev) => (prev ?? []).filter((t) => t.id !== id))
     } catch {

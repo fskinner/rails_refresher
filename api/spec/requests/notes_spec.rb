@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "/api/topics/:topic_id/notes", type: :request do
+  include SignedInRequests
+
   let(:topic) { Topic.create!(title: "React hooks") }
 
   describe "GET" do

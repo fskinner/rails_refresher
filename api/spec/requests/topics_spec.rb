@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "/api/topics", type: :request do
+  include SignedInRequests
+
   describe "GET /api/topics" do
     it "lists topics" do
       post "/api/topics", params: { topic: { title: "React hooks" } }, as: :json

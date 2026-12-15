@@ -1,4 +1,5 @@
-import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import { type Dispatch, type SetStateAction, useEffect, useState } from 'react'
+import { apiFetch } from '../auth/token'
 import type { Status } from './types'
 
 // Fetches JSON on mount / url change. Cleanup drops a stale response so a
@@ -9,7 +10,7 @@ export function useFetch<T>(url: string) {
 
   useEffect(() => {
     let ignore = false
-    fetch(url)
+    apiFetch(url)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.json() as Promise<T>

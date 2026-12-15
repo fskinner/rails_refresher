@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react'
-import { formatErrors, type Note } from '../topics/types'
+import { type FormEvent, useState } from 'react'
+import { apiFetch } from '../auth/token'
+import { type Note, formatErrors } from '../topics/types'
 import { useFetch } from '../topics/useFetch'
 
 type Draft = { question: string; answer: string }
@@ -14,7 +15,7 @@ async function saveNote(
   failure: string,
 ): Promise<{ note: Note } | { error: string }> {
   try {
-    const res = await fetch(url, {
+    const res = await apiFetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ note: draft }),
@@ -76,7 +77,7 @@ export default function Notes({ topicId }: { topicId: string }) {
   async function handleDelete(id: number) {
     setRowError('')
     try {
-      const res = await fetch(`${base}/${id}`, { method: 'DELETE' })
+      const res = await apiFetch(`${base}/${id}`, { method: 'DELETE' })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       setData((prev) => (prev ?? []).filter((n) => n.id !== id))
       if (editingId === id) setEditingId(null)

@@ -1,9 +1,9 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { delay, http, HttpResponse } from 'msw'
+import { HttpResponse, delay, http } from 'msw'
 import { expect, it } from 'vitest'
-import { server } from '../test/server'
 import { mockTopics, renderApp } from '../test/helpers'
+import { server } from '../test/server'
 
 it('opens a topic detail page with loading then the topic', async () => {
   mockTopics([
