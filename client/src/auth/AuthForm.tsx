@@ -59,12 +59,12 @@ export default function AuthForm({ mode, onToken }: Props) {
   }
 
   return (
-    <div className="grid min-h-screen bg-paper text-ink lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid min-h-screen bg-paper text-ink lg:grid-cols-[35fr_65fr]">
       <FlashCard />
       <main className="flex items-center justify-center px-6 py-12">
         <form
           onSubmit={handleSubmit}
-          className="flex w-full max-w-sm flex-col gap-5"
+          className="flex w-full max-w-md flex-col gap-5"
         >
           <div>
             <h2 className="font-display text-4xl font-extrabold tracking-tight">
@@ -119,13 +119,13 @@ export default function AuthForm({ mode, onToken }: Props) {
 function FlashCard() {
   const [revealed, setRevealed] = useState(false)
   return (
-    <aside className="flex flex-col justify-between gap-10 bg-ink px-8 py-10 text-paper sm:px-14 lg:py-16">
+    <aside className="flex flex-col justify-between gap-10 bg-ink px-8 py-10 text-paper sm:px-14 lg:px-10 lg:py-16">
       <p className="font-display text-xl font-bold tracking-tight">
         Study Tracker
       </p>
       <div className="max-w-md">
         <p className="mb-4 text-sm text-paper/60">Interview question</p>
-        <p className="font-display text-3xl leading-[1.1] font-bold tracking-tight sm:text-5xl">
+        <p className="font-display text-3xl leading-[1.1] font-bold tracking-tight sm:text-5xl lg:text-4xl xl:text-5xl">
           What does the cleanup function in{' '}
           <span className="rounded bg-highlight px-1.5 text-ink">
             useEffect
