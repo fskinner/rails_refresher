@@ -1,0 +1,7 @@
+#!/usr/bin/env ruby
+# Postgres tools (pg_dump etc.) must be on PATH for schema checks.
+pg = "/opt/homebrew/opt/postgresql@17/bin"
+ENV["PATH"] = "#{pg}:#{ENV["PATH"]}" if File.directory?(pg)
+
+require "bundler/setup"
+load Gem.bin_path("rspec-core", "rspec")

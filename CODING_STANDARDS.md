@@ -12,3 +12,4 @@ Read during review. Mechanical rules live in `.githooks/pre-commit`, not here.
 - Client UI uses the shared classes in `client/src/ui.ts` and theme tokens in `client/src/index.css`. No ad-hoc input, button, or alert styling; extend `ui.ts` instead.
 - Duplicated class strings from `client/src/ui.ts` (inputs, buttons, alerts) inline in a component are a violation: grep the diff for them.
 - Behaviour-preserving chores (refactors, cleanup) skip the Q&A note; existing tests must pass untouched.
+- A migration adding a `null: false` column to a populated table backfills existing rows, or the Q&A note says what to clear first. Migrations never delete data.

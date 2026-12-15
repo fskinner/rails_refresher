@@ -1,4 +1,8 @@
 #!/usr/bin/env ruby
+# Postgres tools must be on PATH for db tasks.
+pg = "/opt/homebrew/opt/postgresql@17/bin"
+ENV["PATH"] = "#{pg}:#{ENV["PATH"]}" if File.directory?(pg)
+
 APP_PATH = File.expand_path("../config/application", __dir__)
 require_relative "../config/boot"
 require "rails/commands"
