@@ -11,7 +11,57 @@ function formatErrors(errors: Record<string, string[]>) {
     .join(", ");
 }
 
+function useHashTopicId() {
+  const read = () => /^#\/topics\/(\d+)$/.exec(window.location.hash)?.[1] ?? null;
+  const [id, setId] = useState(read);
+  useEffect(() => {
+    const onChange = () => setId(read());
+    window.addEventListener("hashchange", onChange);
+    return () => window.removeEventListener("hashchange", onChange);
+  }, []);
+  return id;
+}
+
+function TopicDetail({ id }: { id: string }) {
+  const [topic, setTopic] = useState<Topic | null>(null);
+  const [status, setStatus] = useState<Status>("loading");
+
+  useEffect(() => {
+    let ignore = false;
+    setStatus("loading");
+    setTopic(null);
+    fetch(`/api/topics/${id}`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<Topic>;
+      })
+      .then((data) => {
+        if (ignore) return;
+        setTopic(data);
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (!ignore) setStatus("error");
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [id]);
+
+  return (
+    <section className="mt-8">
+      <a href="#/">← Back to topics</a>
+      {status === "loading" && <p>Loading topic…</p>}
+      {status === "error" && <p role="alert">Could not load topic</p>}
+      {status === "ready" && topic && (
+        <h2 className="text-2xl font-semibold">{topic.title}</h2>
+      )}
+    </section>
+  );
+}
+
 export default function App() {
+  const topicId = useHashTopicId();
   const [message, setMessage] = useState("");
   const [topics, setTopics] = useState<Topic[]>([]);
   const [status, setStatus] = useState<Status>("loading");
@@ -118,6 +168,10 @@ export default function App() {
     <main className="mx-auto max-w-xl p-6">
       <h1 className="text-4xl font-bold">{message}</h1>
 
+      {topicId ? (
+        <TopicDetail id={topicId} />
+      ) : (
+        <>
       <h2 className="mt-8 text-2xl font-semibold">Topics</h2>
 
       {status === "loading" && <p>Loading topics…</p>}
@@ -148,6 +202,9 @@ export default function App() {
               ) : (
                 <>
                   {t.title}{" "}
+                  <a href={`#/topics/${t.id}`} aria-label={`View ${t.title}`}>
+                    View
+                  </a>{" "}
                   <button
                     type="button"
                     aria-label={`Edit ${t.title}`}
@@ -186,6 +243,8 @@ export default function App() {
           Add topic
         </button>
       </form>
+        </>
+      )}
     </main>
   );
 }

@@ -1,0 +1,19 @@
+# Topic detail Q&A
+
+**Q: Why does the effect need cleanup?**
+Fast navigation 1→2: fetch 1 may resolve after fetch 2. Cleanup sets `ignore = true` for the old effect run, so its late response is dropped. Test: topic 1 held open, navigate to 2, release 1, heading stays "ActiveRecord".
+
+**Q: Why not AbortController?**
+Would also cancel the request, but `ignore` flag is enough to prevent wrong state; the request still completes.
+
+**Q: Why does the effect run twice in dev?**
+StrictMode mounts, cleans up, re-mounts to surface missing cleanup. First run gets `ignore = true`, second run's response wins. Code that's correct under this is correct under fast navigation.
+
+**Q: Why reset to loading/null when `id` changes?**
+Otherwise the previous topic shows until the new one arrives.
+
+**Q: Why hash routing (`#/topics/1`), not a router?**
+Smallest thing that gives a URL per topic without a new dependency; `hashchange` drives state. Swap for a router later if needed.
+
+**Q: What does show return for an unknown id?**
+`Topic.find` raises `RecordNotFound`, Rails renders 404. The client treats any non-OK as "Could not load topic".
