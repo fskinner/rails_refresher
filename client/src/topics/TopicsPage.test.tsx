@@ -144,3 +144,39 @@ it('shows cached topics immediately when returning from a detail page', async ()
   expect(screen.queryByText('Loading topics…')).not.toBeInTheDocument()
   expect(screen.getByText('React hooks')).toBeInTheDocument()
 })
+
+it('searches topics by title or note text', async () => {
+  mockTopics(
+    [
+      { id: 1, title: 'React hooks' },
+      { id: 2, title: 'ActiveRecord' },
+      { id: 3, title: 'Testing' },
+    ],
+    { 3: [{ id: 1, question: 'What is a hook?', answer: 'A function' }] },
+  )
+  const user = userEvent.setup()
+  renderApp()
+  await screen.findByText('React hooks')
+
+  await user.type(screen.getByLabelText('Search topics'), 'hook')
+
+  await waitFor(() =>
+    expect(screen.queryByText('ActiveRecord')).not.toBeInTheDocument(),
+  )
+  expect(screen.getByText('React hooks')).toBeInTheDocument()
+  expect(screen.getByText('Testing')).toBeInTheDocument()
+})
+
+it('shows an empty-result state when nothing matches, and recovers on clear', async () => {
+  mockTopics([{ id: 1, title: 'React hooks' }])
+  const user = userEvent.setup()
+  renderApp()
+  await screen.findByText('React hooks')
+
+  await user.type(screen.getByLabelText('Search topics'), 'zzz')
+
+  expect(await screen.findByText('No topics match “zzz”')).toBeInTheDocument()
+  await user.clear(screen.getByLabelText('Search topics'))
+  expect(await screen.findByText('React hooks')).toBeInTheDocument()
+  expect(screen.queryByText(/No topics match/)).not.toBeInTheDocument()
+})

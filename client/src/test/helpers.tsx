@@ -51,7 +51,19 @@ export function mockTopics(
     http.get('/api/hello', () =>
       HttpResponse.json({ message: 'fskinner study' }),
     ),
-    http.get('/api/topics', () => HttpResponse.json(topics)),
+    http.get('/api/topics', ({ request }) => {
+      const q = new URL(request.url).searchParams.get('q')?.trim().toLowerCase()
+      const has = (text: string) => text.toLowerCase().includes(q!)
+      return HttpResponse.json(
+        q
+          ? topics.filter(
+              (t) =>
+                has(t.title) ||
+                notesFor(t.id).some((n) => has(n.question) || has(n.answer)),
+            )
+          : topics,
+      )
+    }),
     http.get('/api/topics/:id', ({ params }) => {
       const found = topics.find((t) => t.id === Number(params.id))
       return found
