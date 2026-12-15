@@ -5,6 +5,6 @@
 - Start every branch from fresh main with `bin/new-branch <type>/<slice>` (fetches, branches from `origin/main`). Rebase onto `origin/main` before the first push. Unless explicitly told otherwise.
 - Commit red test and green code separately, so review can verify test-first. Test support (helpers, mocks, `spec/support`) goes in the red commit; green changes no test files.
 - Red commits start with `Red:`; the commit-msg hook skips tests for them (lint and typecheck still run). Never use `--no-verify`.
-- After pushing, `bin/wait-ci` blocks until CI on HEAD finishes (exit 1 if it fails).
+- After pushing and opening the PR (CI runs on `pull_request`), `bin/wait-ci` blocks until CI on HEAD finishes (exit 1 if it fails).
 - Merge with `gh pr merge --squash --delete-branch` (non-interactive `gh` needs a strategy flag; history is squash): removes remote and local branch. Remote auto-deletes anyway (repo setting); if merged elsewhere, `git switch main && git pull && git branch -D <branch>` (squash merges need `-D`).
 - Overlapping open PRs: merge one, `git fetch && git rebase origin/main` the other, resolve conflicts, `git push --force-with-lease`, `bin/wait-ci`, then merge.
