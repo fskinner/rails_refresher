@@ -54,7 +54,14 @@ export function mockTopics(
     http.get('/api/topics', ({ request }) => {
       const q = new URL(request.url).searchParams.get('q')?.trim().toLowerCase()
       const has = (text: string) => text.toLowerCase().includes(q!)
-      if (!q) return HttpResponse.json(topics)
+      const params = new URL(request.url).searchParams
+      const page = Number(params.get('page') ?? 1)
+      const size = Number(params.get('size') ?? 20)
+      const paged = (all: unknown[]) =>
+        HttpResponse.json(all.slice((page - 1) * size, page * size), {
+          headers: { 'X-Total-Count': String(all.length) },
+        })
+      if (!q) return paged(topics)
       const found = topics.flatMap((t) => {
         const hits = notesFor(t.id).filter(
           (n) => has(n.question) || has(n.answer),
@@ -69,7 +76,7 @@ export function mockTopics(
             ]
           : []
       })
-      return HttpResponse.json(found)
+      return paged(found)
     }),
     http.get('/api/topics/:id', ({ params }) => {
       const found = topics.find((t) => t.id === Number(params.id))

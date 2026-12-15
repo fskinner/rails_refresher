@@ -1,10 +1,10 @@
 module Api
   class TopicsController < ApplicationController
     def index
-      topics = @current_user.topics.search(params[:q]).order(:id).to_a
+      topics = paginate(@current_user.topics.search(params[:q]).order(:id)).to_a
       return render json: topics if params[:q].blank?
 
-      render json: topics.map { |t| t.as_json.merge(match_info.fetch(t.id, { "matched_note" => nil, "matched_notes_count" => 0 })) }
+      render json: topics.map { |t| t.as_json.merge(match_info(topics).fetch(t.id, { "matched_note" => nil, "matched_notes_count" => 0 })) }
     end
 
     def show
@@ -37,10 +37,10 @@ module Api
     private
 
     # Per Topic: how many Notes match and the first of them, so the UI can show
-    # why a Topic matched. Counts in SQL; only the first notes are loaded.
-    def match_info
+    # why a Topic matched. Counts in SQL for the page's Topics; only the first notes are loaded.
+    def match_info(topics)
       @match_info ||= begin
-        stats = Note.search(params[:q]).where(topic_id: @current_user.topics.select(:id))
+        stats = Note.search(params[:q]).where(topic_id: topics.map(&:id))
                     .group(:topic_id).pluck(:topic_id, Arel.sql("COUNT(*)"), Arel.sql("MIN(notes.id)"))
         firsts = Note.where(id: stats.map(&:last)).index_by(&:topic_id)
         stats.to_h do |topic_id, count, _|

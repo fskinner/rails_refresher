@@ -14,6 +14,66 @@ RSpec.describe "/api/topics", type: :request do
     end
   end
 
+  describe "GET /api/topics pagination" do
+    before { 25.times { |i| signed_in_user.topics.create!(title: format("T%02d", i + 1)) } }
+
+    def titles = response.parsed_body.map { |t| t["title"] }
+
+    it "defaults to page 1 of 20, reporting the total" do
+      get "/api/topics"
+
+      expect(titles).to eq((1..20).map { |i| format("T%02d", i) })
+      expect(response.headers["X-Total-Count"]).to eq("25")
+    end
+
+    it "returns the requested page and size" do
+      get "/api/topics", params: { page: 2, size: 10 }
+
+      expect(titles).to eq((11..20).map { |i| format("T%02d", i) })
+      expect(response.headers["X-Total-Count"]).to eq("25")
+    end
+
+    it "returns the remainder on the last page and nothing past it" do
+      get "/api/topics", params: { page: 3, size: 10 }
+      expect(titles.size).to eq(5)
+
+      get "/api/topics", params: { page: 4, size: 10 }
+      expect(titles).to eq([])
+    end
+
+    it "caps size at 100" do
+      105.times { |i| signed_in_user.topics.create!(title: "Extra #{i}") }
+
+      get "/api/topics", params: { size: 500 }
+
+      expect(response.parsed_body.size).to eq(100)
+    end
+
+    it "falls back to defaults for invalid page and size" do
+      get "/api/topics", params: { page: "0", size: "-3" }
+      expect(titles.first).to eq("T01")
+      expect(titles.size).to eq(20)
+
+      get "/api/topics", params: { page: "abc", size: "x" }
+      expect(titles.size).to eq(20)
+    end
+
+    it "returns an empty page for an absurdly large page number" do
+      get "/api/topics", params: { page: "99999999999999999999" }
+
+      expect(response).to have_http_status(:ok)
+      expect(titles).to eq([])
+    end
+
+    it "paginates search results, counting only matches" do
+      get "/api/topics", params: { q: "T1", size: 4, page: 2 }
+
+      expect(titles).to eq(%w[T14 T15 T16 T17])
+      expect(response.headers["X-Total-Count"]).to eq("10")
+      expect(response.parsed_body.first).to include("matched_notes_count" => 0)
+    end
+  end
+
   describe "GET /api/topics?q=" do
     let(:stranger) { User.create!(email: "other@example.com", password: "secret123") }
 
