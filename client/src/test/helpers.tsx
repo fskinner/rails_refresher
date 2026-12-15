@@ -6,7 +6,10 @@ import { server } from './server'
 
 export type Topic = { id: number; title: string }
 
-export function renderApp(path = '/') {
+// Token key is shared with src/auth/token.ts; tests seed it directly.
+export function renderApp(path = '/', { signedIn = true } = {}) {
+  if (signedIn) localStorage.setItem('token', 'test-token')
+  else localStorage.removeItem('token')
   return render(
     <MemoryRouter initialEntries={[path]}>
       <App />
@@ -38,6 +41,11 @@ export function mockTopics(
   let nextNoteId = 1000
   const notesFor = (topicId: unknown) => (notes[Number(topicId)] ??= [])
   server.use(
+    http.all(/\/api\/topics/, ({ request }) =>
+      request.headers.get('Authorization')?.startsWith('Bearer ')
+        ? undefined
+        : new HttpResponse(null, { status: 401 }),
+    ),
     http.get('/api/hello', () =>
       HttpResponse.json({ message: 'fskinner study' }),
     ),
@@ -115,6 +123,30 @@ export function mockTopics(
       if (i === -1) return new HttpResponse(null, { status: 404 })
       list.splice(i, 1)
       return new HttpResponse(null, { status: 204 })
+    }),
+  )
+}
+
+const known = { email: 'me@example.com', password: 'secret123' }
+
+export function mockAuth() {
+  const body = { token: 'issued-token', user: { id: 1, email: known.email } }
+  type Creds = { user: { email: string; password: string } }
+  server.use(
+    http.post('/api/sign_in', async ({ request }) => {
+      const { user } = (await request.json()) as Creds
+      return user.email === known.email && user.password === known.password
+        ? HttpResponse.json(body)
+        : new HttpResponse(null, { status: 401 })
+    }),
+    http.post('/api/sign_up', async ({ request }) => {
+      const { user } = (await request.json()) as Creds
+      return user.email === known.email
+        ? HttpResponse.json(
+            { errors: { email: ['has already been taken'] } },
+            { status: 422 },
+          )
+        : HttpResponse.json(body, { status: 201 })
     }),
   )
 }
