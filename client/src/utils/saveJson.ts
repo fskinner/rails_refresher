@@ -1,4 +1,4 @@
-import { apiFetch } from '../auth/token'
+import { apiFetch } from '../auth/session'
 import { formatErrors } from '../topics/types'
 
 // POSTs/PATCHes a JSON body. Returns the parsed response, or an error

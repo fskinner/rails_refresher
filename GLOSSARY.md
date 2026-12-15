@@ -15,3 +15,7 @@ _Avoid_: Card, entry, post
 **User**:
 A person who signs in and owns **Topics** and their **Notes**.
 _Avoid_: Account, member
+
+**Session**:
+A **User**'s signed-in period on a device. Starts at sign-in or sign-up, ends at sign-out or when the server rejects its token.
+_Avoid_: Login

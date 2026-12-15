@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
-import { apiFetch } from '../auth/token'
+import { apiFetch } from '../auth/session'
 import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
 import { saveJson } from '../utils/saveJson'
 import { useApiQuery } from '../utils/useApiQuery'
