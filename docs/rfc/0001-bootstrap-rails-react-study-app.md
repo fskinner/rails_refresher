@@ -63,7 +63,7 @@ Nothing in production: local-only, no deploy.
 
 ## Out of scope
 
-- Deployment, CI, Docker/Kamal.
+- Deployment, Docker/Kamal. (CI was lifted from scope: see `docs/adr/0001-ci-with-github-actions.md`.)
 - Hotwire/Turbo, Next.js, GraphQL, background jobs. Revisit if the job's stack needs them.
 - Cookie-session auth and refresh tokens (refresh tokens possibly a later drill).
 - Time-boxed curriculum (author studies as much as possible, no date constraint).
