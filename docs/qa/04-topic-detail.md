@@ -10,10 +10,10 @@ Would also cancel the request, but `ignore` flag is enough to prevent wrong stat
 StrictMode mounts, cleans up, re-mounts to surface missing cleanup. First run gets `ignore = true`, second run's response wins. Code that's correct under this is correct under fast navigation.
 
 **Q: How does the previous topic avoid showing while the new one loads?**
-`App` renders `<TopicDetail key={id}>`; a new key remounts it with fresh loading state, so no setState inside the effect.
+`TopicDetailPage` renders `<TopicDetail key={id}>`; a new key remounts it with fresh loading state, so no setState inside the effect.
 
-**Q: Why hash routing (`#/topics/1`), not a router?**
-Smallest thing that gives a URL per topic without a new dependency; `hashchange` drives state. Swap for a router later if needed.
+**Q: Why `react-router`, and how is the code split?**
+`App` owns the heading and `<Routes>`; `TopicsPage` (list/create/edit/delete) and `TopicDetailPage` live in `src/topics/`. Router gives a URL per topic (`/topics/:id`), `useParams`, and `<Link>` without full reloads. Tests render `App` inside `MemoryRouter`; `main.tsx` uses `BrowserRouter`.
 
 **Q: What does show return for an unknown id?**
 `Topic.find` raises `RecordNotFound`, Rails renders 404. The client treats any non-OK as "Could not load topic".

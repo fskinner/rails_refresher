@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { MemoryRouter } from 'react-router'
 import { expect, it } from 'vitest'
 import App from './App'
@@ -176,7 +176,10 @@ function mockTopicDetail() {
 it('opens a topic detail page with loading then the topic', async () => {
   mockTopicDetail()
   server.use(
-    http.get('/api/topics/:id', () => HttpResponse.json({ id: 1, title: 'React hooks' })),
+    http.get('/api/topics/:id', async () => {
+      await delay(50)
+      return HttpResponse.json({ id: 1, title: 'React hooks' })
+    }),
   )
   const user = userEvent.setup()
   renderApp()
