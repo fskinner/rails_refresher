@@ -139,6 +139,20 @@ RSpec.describe "/api/topics/:topic_id/notes", type: :request do
     end
   end
 
+  describe "another user's note id under my own topic" do
+    it "404s on update and leaves the note" do
+      patch "/api/topics/#{topic.id}/notes/#{strangers_note.id}", params: { note: { answer: "B" } }, as: :json
+      expect(response).to have_http_status(:not_found)
+      expect(strangers_note.reload.answer).to eq("A")
+    end
+
+    it "404s on delete and keeps the note" do
+      delete "/api/topics/#{topic.id}/notes/#{strangers_note.id}"
+      expect(response).to have_http_status(:not_found)
+      expect(Note.exists?(strangers_note.id)).to be(true)
+    end
+  end
+
   describe "deleting a topic" do
     it "deletes its notes" do
       topic.notes.create!(question: "Q", answer: "A")
