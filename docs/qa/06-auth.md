@@ -16,7 +16,7 @@ You can't, as implemented: it is stateless, valid until `exp` (1 hour). Sign-out
 Both return 401, so sign-in doesn't reveal which emails exist. Emails are normalized (strip, downcase) so lookup matches sign-up. Limits: sign-up returns 422 for a duplicate email (an enumeration leak, accepted for this app), and an unknown email skips the bcrypt check, so response timing differs.
 
 **Q: How does the client handle expiry?**
-`apiFetch` adds the header. On a 401 (with a token sent) it clears `localStorage` and fires an `auth:unauthorized` event; `App` listens, drops its token state, and the route guard renders `<Navigate to="/sign-in">`. Sign-in/up use plain `fetch`: a 401 there means bad credentials, not an expired session.
+`request` (`utils/request.ts`) adds the header. On a 401 with a token sent it clears the token in `localStorage` (`auth/tokenStore.ts`); `useSession` re-renders `App` as signed out, and the route guard renders `<Navigate to="/sign-in">`. Sign-in/up also go through `request` but are only called while signed out, so a 401 there means bad credentials (`useSession.signIn` shows "Invalid email or password"), not an expired Session.
 
 **Q: Why is `/api/hello` public?**
 The header message loads before sign-in. Every other controller inherits `authenticate!`; public ones opt out with `skip_before_action`. Secure by default.

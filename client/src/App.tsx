@@ -1,19 +1,14 @@
-import { useEffect, useState } from 'react'
 import { Navigate, Outlet, Route, Routes } from 'react-router'
 import AuthForm from './auth/AuthForm'
 import { useSession } from './auth/session'
 import TopicDetailPage from './topics/TopicDetailPage'
 import TopicsPage from './topics/TopicsPage'
+import { useApiQuery } from './utils/useApiQuery'
 
 export default function App() {
-  const [message, setMessage] = useState('')
+  const { data: hello } = useApiQuery<{ message: string }>('/api/hello')
+  const message = hello?.message ?? ''
   const { signedIn, signOut } = useSession()
-
-  useEffect(() => {
-    fetch('/api/hello')
-      .then((res) => res.json())
-      .then((data: { message: string }) => setMessage(data.message))
-  }, [])
 
   return (
     <Routes>
