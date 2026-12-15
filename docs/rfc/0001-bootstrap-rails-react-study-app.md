@@ -35,7 +35,7 @@ Nothing in production: local-only, no deploy.
 - **Tailwind (v4 via `@tailwindcss/vite`).** Author choice. Styling is not the learning goal; adds config surface.
 - **RSpec over Minitest.** Industry prevalence. Extra gem.
 - **TypeScript + Vite + npm.** Current norm.
-- **Ruby 4.0.10 + Rails 8.1.x** (committed `.ruby-version`, system Ruby). Newer than most production setups. Unverified beyond the reverted scaffold; revisit only if a gem breaks.
+- **Ruby 4.0.10 + Rails 8.1.x** (committed `api/.ruby-version`, system Ruby). Newer than most production setups. Unverified beyond the reverted scaffold; revisit only if a gem breaks.
 
 ## Alternatives considered
 
@@ -63,7 +63,7 @@ Nothing in production: local-only, no deploy.
 
 ## Out of scope
 
-- Deployment, CI, Docker/Kamal.
+- Deployment, Docker/Kamal. (CI was lifted from scope: see `docs/adr/0001-ci-with-github-actions.md`.)
 - Hotwire/Turbo, Next.js, GraphQL, background jobs. Revisit if the job's stack needs them.
 - Cookie-session auth and refresh tokens (refresh tokens possibly a later drill).
 - Time-boxed curriculum (author studies as much as possible, no date constraint).
