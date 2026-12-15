@@ -15,5 +15,8 @@ Offset is simple and allows jumping to a page, but cost grows with the offset an
 **Q: How does the UI page?**
 `TopicsPage` holds `page` (size fixed at 10) and passes it to `useCollection`, which fetches `?page=&size=` (cache key is the full URL, so visited pages are cached, see [08](08-react-query.md)). `useApiQuery` also returns the `X-Total-Count`; `pages = ceil(total / size)`. Previous/Next and "Page n of N" show only when there is more than one page. Changing the search resets to page 1.
 
+**Q: What happens after creating or deleting a Topic?**
+Totals and page boundaries shift, so `useCollection` (when paging) refetches every cached list under the URL instead of patching one page. A new Topic therefore lands on its sorted page (page 1 stays at 10 rows), and the page count updates. Deleting the last row of the last page steps back one page.
+
 **Q: Known gaps?**
-Notes (`GET /api/topics/:id/notes`) are not paginated. Create/delete patch the cached page but not its total, so the page count is stale until the next fetch; deleting the last row of a page leaves an empty page.
+Notes (`GET /api/topics/:id/notes`) are not paginated. Between a mutation and its refetch the cached page can briefly look stale.
