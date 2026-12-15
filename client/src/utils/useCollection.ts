@@ -8,12 +8,16 @@ import { useApiQuery } from './useApiQuery'
 
 // A REST collection at `url` (list, POST, PATCH /:id, DELETE /:id). `resource`
 // is the request body key and the noun in error messages. Mutations patch the
-// cached list and return an error message to show, or ok.
+// cached list and return an error message to show, or ok. A non-blank `search`
+// lists `?q=<search>`; mutations patch that filtered list's cache entry.
 export function useCollection<T extends { id: number }, Attrs = Omit<T, 'id'>>(
   url: string,
   resource: string,
+  search = '',
 ) {
-  const { data, setData, status } = useApiQuery<T[]>(url)
+  const q = search.trim()
+  const listUrl = q ? `${url}?q=${encodeURIComponent(q)}` : url
+  const { data, setData, status } = useApiQuery<T[]>(listUrl)
 
   async function create(attrs: Attrs): Promise<Result> {
     const result = await postRequest<T>(

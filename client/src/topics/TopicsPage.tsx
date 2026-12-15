@@ -5,13 +5,14 @@ import { useCollection } from '../utils/useCollection'
 import type { Topic } from './types'
 
 export default function TopicsPage() {
+  const [search, setSearch] = useState('')
   const {
     items: topics,
     status,
     create,
     update,
     remove,
-  } = useCollection<Topic>('/api/topics', 'topic')
+  } = useCollection<Topic>('/api/topics', 'topic', search)
   const [title, setTitle] = useState('')
   const [formError, setFormError] = useState('')
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -52,6 +53,15 @@ export default function TopicsPage() {
         Topics
       </h2>
 
+      <input
+        type="search"
+        aria-label="Search topics"
+        placeholder="Search topics and notes"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className={`${input} mt-4 w-full`}
+      />
+
       {status === 'loading' && (
         <p className="mt-6 text-ink/60">Loading topics…</p>
       )}
@@ -59,6 +69,9 @@ export default function TopicsPage() {
         <p role="alert" className={`mt-6 ${alertBox}`}>
           Could not load topics
         </p>
+      )}
+      {status === 'ready' && topics.length === 0 && search.trim() && (
+        <p className="mt-6 text-ink/60">No topics match “{search.trim()}”</p>
       )}
       {status === 'ready' && (
         <ul className="mt-6 flex flex-col gap-2">

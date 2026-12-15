@@ -3,7 +3,7 @@ module Api
     before_action :set_topic
 
     def index
-      render json: @topic.notes.order(:id)
+      render json: @topic.notes.search(params[:q]).order(:id)
     end
 
     def create

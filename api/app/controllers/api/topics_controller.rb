@@ -1,7 +1,7 @@
 module Api
   class TopicsController < ApplicationController
     def index
-      render json: @current_user.topics.order(:id)
+      render json: @current_user.topics.search(params[:q]).order(:id)
     end
 
     def show
