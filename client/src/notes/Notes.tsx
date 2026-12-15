@@ -1,18 +1,20 @@
 import { type FormEvent, useState } from 'react'
-import { apiFetch } from '../auth/session'
 import type { Note } from '../topics/types'
 import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
-import { saveJson } from '../utils/saveJson'
-import { useApiQuery } from '../utils/useApiQuery'
+import { useCollection } from '../utils/useCollection'
 
 type Draft = { question: string; answer: string }
 
 const empty: Draft = { question: '', answer: '' }
 
 export default function Notes({ topicId }: { topicId: string }) {
-  const base = `/api/topics/${topicId}/notes`
-  const { data, setData, status } = useApiQuery<Note[]>(base)
-  const notes = data ?? []
+  const {
+    items: notes,
+    status,
+    create,
+    update,
+    remove,
+  } = useCollection<Note, Draft>(`/api/topics/${topicId}/notes`, 'note')
   const [draft, setDraft] = useState<Draft>(empty)
   const [formError, setFormError] = useState('')
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -22,14 +24,8 @@ export default function Notes({ topicId }: { topicId: string }) {
   async function handleAdd(e: FormEvent) {
     e.preventDefault()
     setFormError('')
-    const result = await saveJson<Note>(
-      base,
-      'POST',
-      { note: draft },
-      'Could not create note',
-    )
+    const result = await create(draft)
     if ('error' in result) return setFormError(result.error)
-    setData((prev) => [...(prev ?? []), result.data])
     setDraft(empty)
   }
 
@@ -42,30 +38,16 @@ export default function Notes({ topicId }: { topicId: string }) {
   async function handleSave(e: FormEvent) {
     e.preventDefault()
     setRowError('')
-    const result = await saveJson<Note>(
-      `${base}/${editingId}`,
-      'PATCH',
-      { note: editDraft },
-      'Could not update note',
-    )
+    const result = await update(editingId!, editDraft)
     if ('error' in result) return setRowError(result.error)
-    const updated = result.data
-    setData((prev) =>
-      (prev ?? []).map((n) => (n.id === updated.id ? updated : n)),
-    )
     setEditingId(null)
   }
 
   async function handleDelete(id: number) {
     setRowError('')
-    try {
-      const res = await apiFetch(`${base}/${id}`, { method: 'DELETE' })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      setData((prev) => (prev ?? []).filter((n) => n.id !== id))
-      if (editingId === id) setEditingId(null)
-    } catch {
-      setRowError('Could not delete note')
-    }
+    const result = await remove(id)
+    if ('error' in result) return setRowError(result.error)
+    if (editingId === id) setEditingId(null)
   }
 
   return (
