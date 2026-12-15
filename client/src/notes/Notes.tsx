@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from 'react'
-import { apiFetch } from '../auth/token'
+import { apiFetch } from '../auth/session'
 import type { Note } from '../topics/types'
 import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
 import { saveJson } from '../utils/saveJson'

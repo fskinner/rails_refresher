@@ -1,16 +1,13 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router'
+import { Navigate, Outlet, Route, Routes } from 'react-router'
 import AuthForm from './auth/AuthForm'
-import { clearToken, getToken, onUnauthorized, setToken } from './auth/token'
+import { useSession } from './auth/session'
 import TopicDetailPage from './topics/TopicDetailPage'
 import TopicsPage from './topics/TopicsPage'
 
 export default function App() {
   const [message, setMessage] = useState('')
-  const [token, setTokenState] = useState(getToken())
-  const navigate = useNavigate()
-  const queryClient = useQueryClient()
+  const { signedIn, signOut } = useSession()
 
   useEffect(() => {
     fetch('/api/hello')
@@ -18,40 +15,13 @@ export default function App() {
       .then((data: { message: string }) => setMessage(data.message))
   }, [])
 
-  useEffect(
-    () =>
-      onUnauthorized(() => {
-        queryClient.clear()
-        setTokenState(null)
-      }),
-    [queryClient],
-  )
-
-  function signIn(newToken: string) {
-    setToken(newToken)
-    setTokenState(newToken)
-    navigate('/')
-  }
-
-  function signOut() {
-    clearToken()
-    queryClient.clear()
-    setTokenState(null)
-  }
-
   return (
     <Routes>
-      <Route
-        path="/sign-in"
-        element={<AuthForm mode="sign-in" onToken={signIn} />}
-      />
-      <Route
-        path="/sign-up"
-        element={<AuthForm mode="sign-up" onToken={signIn} />}
-      />
+      <Route path="/sign-in" element={<AuthForm mode="sign-in" />} />
+      <Route path="/sign-up" element={<AuthForm mode="sign-up" />} />
       <Route
         element={
-          token ? (
+          signedIn ? (
             <div className="min-h-screen bg-paper text-ink">
               <header className="bg-ink text-paper">
                 <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">

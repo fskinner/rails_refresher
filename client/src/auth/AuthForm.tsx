@@ -1,32 +1,29 @@
 import { type FormEvent, useState } from 'react'
-import { Link } from 'react-router'
-import { formatErrors } from '../topics/types'
+import { Link, useNavigate } from 'react-router'
 import { alertBox, input } from '../ui'
+import { useSession } from './session'
 
-type Props = {
-  mode: 'sign-in' | 'sign-up'
-  onToken: (token: string) => void
-}
+type Props = { mode: 'sign-in' | 'sign-up' }
 
 const copy = {
   'sign-in': {
     title: 'Sign in',
     lead: 'Pick up where you left off.',
-    url: '/api/sign_in',
     switchTo: '/sign-up',
     switchText: 'Create an account',
   },
   'sign-up': {
     title: 'Sign up',
     lead: 'Start a study list for your next interview.',
-    url: '/api/sign_up',
     switchTo: '/sign-in',
     switchText: 'I have an account',
   },
 }
 
-export default function AuthForm({ mode, onToken }: Props) {
-  const { title, lead, url, switchTo, switchText } = copy[mode]
+export default function AuthForm({ mode }: Props) {
+  const { title, lead, switchTo, switchText } = copy[mode]
+  const { signIn } = useSession()
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -34,29 +31,9 @@ export default function AuthForm({ mode, onToken }: Props) {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user: { email, password } }),
-      })
-      if (res.status === 401) {
-        setError('Invalid email or password')
-        return
-      }
-      if (res.status === 422) {
-        const { errors } = (await res.json()) as {
-          errors: Record<string, string[]>
-        }
-        setError(formatErrors(errors))
-        return
-      }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const { token } = (await res.json()) as { token: string }
-      onToken(token)
-    } catch {
-      setError(`Could not ${title.toLowerCase()}`)
-    }
+    const result = await signIn(mode, email, password)
+    if ('error' in result) setError(result.error)
+    else navigate('/')
   }
 
   return (

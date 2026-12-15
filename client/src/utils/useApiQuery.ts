@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { apiFetch } from '../auth/token'
+import { apiFetch } from '../auth/session'
 import type { Status } from '../topics/types'
 
 // GET JSON via React Query, keyed by url. Cached across navigation (shown

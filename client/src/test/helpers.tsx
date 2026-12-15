@@ -8,7 +8,7 @@ import { server } from './server'
 
 export type Topic = { id: number; title: string }
 
-// Token key is shared with src/auth/token.ts; tests seed it directly.
+// Token key is shared with src/auth/session.ts; tests seed it directly.
 export function renderApp(path = '/', { signedIn = true } = {}) {
   if (signedIn) localStorage.setItem('token', 'test-token')
   else localStorage.removeItem('token')
