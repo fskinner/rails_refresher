@@ -1,8 +1,8 @@
 import { Link, useParams } from 'react-router'
 import Notes from '../notes/Notes'
 import { alertBox } from '../ui'
+import { useApiQuery } from '../useApiQuery'
 import type { Topic } from './types'
-import { useApiQuery } from './useApiQuery'
 
 export default function TopicDetailPage() {
   const { id } = useParams()

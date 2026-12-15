@@ -2,8 +2,8 @@ import { type FormEvent, useState } from 'react'
 import { apiFetch } from '../auth/token'
 import { saveJson } from '../saveJson'
 import type { Note } from '../topics/types'
-import { useApiQuery } from '../topics/useApiQuery'
 import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
+import { useApiQuery } from '../useApiQuery'
 
 type Draft = { question: string; answer: string }
 
