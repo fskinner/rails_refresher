@@ -1,14 +1,17 @@
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
-import { apiFetch } from '../auth/session'
 import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
-import { saveJson } from '../utils/saveJson'
-import { useApiQuery } from '../utils/useApiQuery'
+import { useCollection } from '../utils/useCollection'
 import type { Topic } from './types'
 
 export default function TopicsPage() {
-  const { data, setData, status } = useApiQuery<Topic[]>('/api/topics')
-  const topics = data ?? []
+  const {
+    items: topics,
+    status,
+    create,
+    update,
+    remove,
+  } = useCollection<Topic>('/api/topics', 'topic')
   const [title, setTitle] = useState('')
   const [formError, setFormError] = useState('')
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -18,14 +21,8 @@ export default function TopicsPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setFormError('')
-    const result = await saveJson<Topic>(
-      '/api/topics',
-      'POST',
-      { topic: { title } },
-      'Could not create topic',
-    )
+    const result = await create({ title })
     if ('error' in result) return setFormError(result.error)
-    setData((prev) => [...(prev ?? []), result.data])
     setTitle('')
   }
 
@@ -38,29 +35,15 @@ export default function TopicsPage() {
   async function handleSave(e: FormEvent) {
     e.preventDefault()
     setRowError('')
-    const result = await saveJson<Topic>(
-      `/api/topics/${editingId}`,
-      'PATCH',
-      { topic: { title: editTitle } },
-      'Could not update topic',
-    )
+    const result = await update(editingId!, { title: editTitle })
     if ('error' in result) return setRowError(result.error)
-    const updated = result.data
-    setData((prev) =>
-      (prev ?? []).map((t) => (t.id === updated.id ? updated : t)),
-    )
     setEditingId(null)
   }
 
   async function handleDelete(id: number) {
     setRowError('')
-    try {
-      const res = await apiFetch(`/api/topics/${id}`, { method: 'DELETE' })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      setData((prev) => (prev ?? []).filter((t) => t.id !== id))
-    } catch {
-      setRowError('Could not delete topic')
-    }
+    const result = await remove(id)
+    if ('error' in result) setRowError(result.error)
   }
 
   return (
