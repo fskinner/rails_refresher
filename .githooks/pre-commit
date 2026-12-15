@@ -2,6 +2,12 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+# Run quietly; print output only on failure.
+quiet() {
+  local out
+  out=$("$@" 2>&1) || { echo "$out" >&2; return 1; }
+}
+
 staged=$(git diff --cached --name-only --diff-filter=ACM)
 
 bad=$(echo "$staged" | grep -E '(^|/)(\.DS_Store|master\.key|[^/]*\.key)$|(^|/)(tmp|log)/[^.]' || true)
@@ -12,11 +18,11 @@ if [ -n "$bad" ]; then
 fi
 
 if echo "$staged" | grep -q '^api/'; then
-  (cd api && bin/rubocop)
+  (cd api && quiet bin/rubocop)
 fi
 
 if echo "$staged" | grep -q '^client/'; then
   echo "$staged" | grep '^client/' | sed 's|^client/||' | (cd client && xargs npx prettier --write --ignore-unknown) >/dev/null
   echo "$staged" | grep '^client/' | xargs git add
-  (cd client && npm run lint && npm run format:check && npx tsc -b)
+  (cd client && quiet npm run lint && quiet npm run format:check && quiet npx tsc -b)
 fi

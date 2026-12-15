@@ -2,16 +2,18 @@ import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
 import { alertBox, dangerButton, input, primaryButton, rowButton } from '../ui'
 import { useCollection } from '../utils/useCollection'
+import Highlight from './Highlight'
 import type { Topic } from './types'
 
 export default function TopicsPage() {
+  const [search, setSearch] = useState('')
   const {
     items: topics,
     status,
     create,
     update,
     remove,
-  } = useCollection<Topic>('/api/topics', 'topic')
+  } = useCollection<Topic>('/api/topics', 'topic', search)
   const [title, setTitle] = useState('')
   const [formError, setFormError] = useState('')
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -52,6 +54,15 @@ export default function TopicsPage() {
         Topics
       </h2>
 
+      <input
+        type="search"
+        aria-label="Search topics"
+        placeholder="Search topics and notes"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className={`${input} mt-4 w-full`}
+      />
+
       {status === 'loading' && (
         <p className="mt-6 text-ink/60">Loading topics…</p>
       )}
@@ -59,6 +70,9 @@ export default function TopicsPage() {
         <p role="alert" className={`mt-6 ${alertBox}`}>
           Could not load topics
         </p>
+      )}
+      {status === 'ready' && topics.length === 0 && search.trim() && (
+        <p className="mt-6 text-ink/60">No topics match “{search.trim()}”</p>
       )}
       {status === 'ready' && (
         <ul className="mt-6 flex flex-col gap-2">
@@ -94,8 +108,25 @@ export default function TopicsPage() {
                 </form>
               ) : (
                 <>
-                  <span className="font-display text-lg font-bold tracking-tight">
-                    {t.title}
+                  <span className="min-w-0">
+                    <span className="font-display text-lg font-bold tracking-tight">
+                      {t.title}
+                    </span>
+                    {t.matched_note && (
+                      <span className="mt-0.5 block truncate text-sm text-ink/60">
+                        <span className="font-medium">{`${t.matched_notes_count} ${t.matched_notes_count === 1 ? 'matching note' : 'matching notes'}`}</span>{' '}
+                        ·{' '}
+                        <Highlight
+                          text={t.matched_note.question}
+                          query={search.trim()}
+                        />{' '}
+                        —{' '}
+                        <Highlight
+                          text={t.matched_note.answer}
+                          query={search.trim()}
+                        />
+                      </span>
+                    )}
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
                     <Link

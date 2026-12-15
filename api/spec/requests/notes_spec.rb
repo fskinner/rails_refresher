@@ -20,6 +20,24 @@ RSpec.describe "/api/topics/:topic_id/notes", type: :request do
       expect(response.parsed_body.map { |n| n["question"] }).to eq([ "Q1" ])
     end
 
+    it "filters by q on question or answer, case-insensitively" do
+      topic.notes.create!(question: "What is useMemo?", answer: "Caches")
+      topic.notes.create!(question: "Why keys?", answer: "Identity, like usememo no")
+      topic.notes.create!(question: "Refs?", answer: "Mutable box")
+
+      get "/api/topics/#{topic.id}/notes", params: { q: "USEMEMO" }
+
+      expect(response.parsed_body.map { |n| n["question"] }).to eq([ "What is useMemo?", "Why keys?" ])
+    end
+
+    it "does not search another user's notes" do
+      strangers_note
+
+      get "/api/topics/#{strangers_topic.id}/notes", params: { q: "Q" }
+
+      expect(response).to have_http_status(:not_found)
+    end
+
     it "returns 404 for an unknown topic" do
       get "/api/topics/0/notes"
 
