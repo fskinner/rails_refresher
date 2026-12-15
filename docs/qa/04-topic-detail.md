@@ -9,8 +9,8 @@ Would also cancel the request, but `ignore` flag is enough to prevent wrong stat
 **Q: Why does the effect run twice in dev?**
 StrictMode mounts, cleans up, re-mounts to surface missing cleanup. First run gets `ignore = true`, second run's response wins. Code that's correct under this is correct under fast navigation.
 
-**Q: Why reset to loading/null when `id` changes?**
-Otherwise the previous topic shows until the new one arrives.
+**Q: How does the previous topic avoid showing while the new one loads?**
+`App` renders `<TopicDetail key={id}>`; a new key remounts it with fresh loading state, so no setState inside the effect.
 
 **Q: Why hash routing (`#/topics/1`), not a router?**
 Smallest thing that gives a URL per topic without a new dependency; `hashchange` drives state. Swap for a router later if needed.

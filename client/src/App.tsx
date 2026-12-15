@@ -12,7 +12,8 @@ function formatErrors(errors: Record<string, string[]>) {
 }
 
 function useHashTopicId() {
-  const read = () => /^#\/topics\/(\d+)$/.exec(window.location.hash)?.[1] ?? null;
+  const read = () =>
+    /^#\/topics\/(\d+)$/.exec(window.location.hash)?.[1] ?? null;
   const [id, setId] = useState(read);
   useEffect(() => {
     const onChange = () => setId(read());
@@ -28,8 +29,6 @@ function TopicDetail({ id }: { id: string }) {
 
   useEffect(() => {
     let ignore = false;
-    setStatus("loading");
-    setTopic(null);
     fetch(`/api/topics/${id}`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -169,80 +168,83 @@ export default function App() {
       <h1 className="text-4xl font-bold">{message}</h1>
 
       {topicId ? (
-        <TopicDetail id={topicId} />
+        <TopicDetail key={topicId} id={topicId} />
       ) : (
         <>
-      <h2 className="mt-8 text-2xl font-semibold">Topics</h2>
+          <h2 className="mt-8 text-2xl font-semibold">Topics</h2>
 
-      {status === "loading" && <p>Loading topics…</p>}
-      {status === "error" && <p role="alert">Could not load topics</p>}
-      {status === "ready" && (
-        <ul className="mt-2 list-disc pl-6">
-          {topics.map((t) => (
-            <li key={t.id}>
-              {editingId === t.id ? (
-                <form onSubmit={handleSave} className="inline-flex gap-2">
-                  <input
-                    aria-label="Edit title"
-                    value={editTitle}
-                    onChange={(e) => setEditTitle(e.target.value)}
-                    className="rounded border px-2 py-1"
-                  />
-                  <button type="submit">Save</button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingId(null);
-                      setRowError("");
-                    }}
-                  >
-                    Cancel
-                  </button>
-                </form>
-              ) : (
-                <>
-                  {t.title}{" "}
-                  <a href={`#/topics/${t.id}`} aria-label={`View ${t.title}`}>
-                    View
-                  </a>{" "}
-                  <button
-                    type="button"
-                    aria-label={`Edit ${t.title}`}
-                    onClick={() => startEdit(t)}
-                  >
-                    Edit
-                  </button>{" "}
-                  <button
-                    type="button"
-                    aria-label={`Delete ${t.title}`}
-                    onClick={() => handleDelete(t.id)}
-                  >
-                    Delete
-                  </button>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {rowError && <p role="alert">{rowError}</p>}
+          {status === "loading" && <p>Loading topics…</p>}
+          {status === "error" && <p role="alert">Could not load topics</p>}
+          {status === "ready" && (
+            <ul className="mt-2 list-disc pl-6">
+              {topics.map((t) => (
+                <li key={t.id}>
+                  {editingId === t.id ? (
+                    <form onSubmit={handleSave} className="inline-flex gap-2">
+                      <input
+                        aria-label="Edit title"
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                        className="rounded border px-2 py-1"
+                      />
+                      <button type="submit">Save</button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingId(null);
+                          setRowError("");
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </form>
+                  ) : (
+                    <>
+                      {t.title}{" "}
+                      <a
+                        href={`#/topics/${t.id}`}
+                        aria-label={`View ${t.title}`}
+                      >
+                        View
+                      </a>{" "}
+                      <button
+                        type="button"
+                        aria-label={`Edit ${t.title}`}
+                        onClick={() => startEdit(t)}
+                      >
+                        Edit
+                      </button>{" "}
+                      <button
+                        type="button"
+                        aria-label={`Delete ${t.title}`}
+                        onClick={() => handleDelete(t.id)}
+                      >
+                        Delete
+                      </button>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {rowError && <p role="alert">{rowError}</p>}
 
-      <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-2">
-        <label htmlFor="topic-title">Title</label>
-        <input
-          id="topic-title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="rounded border px-2 py-1"
-        />
-        {formError && <p role="alert">{formError}</p>}
-        <button
-          type="submit"
-          className="self-start rounded bg-black px-3 py-1 text-white"
-        >
-          Add topic
-        </button>
-      </form>
+          <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-2">
+            <label htmlFor="topic-title">Title</label>
+            <input
+              id="topic-title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="rounded border px-2 py-1"
+            />
+            {formError && <p role="alert">{formError}</p>}
+            <button
+              type="submit"
+              className="self-start rounded bg-black px-3 py-1 text-white"
+            >
+              Add topic
+            </button>
+          </form>
         </>
       )}
     </main>
