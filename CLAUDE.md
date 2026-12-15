@@ -31,3 +31,4 @@ Visual change: look at it in a browser before the PR. See `docs/agents/ui-verifi
 ### Running tests
 
 API needs Postgres on PATH: see `api/README.md` before running `rspec`.
+Client: run from `client/` (`npx vitest run <file>`, `npx tsc -b`), not `client/src`. Use absolute paths.
