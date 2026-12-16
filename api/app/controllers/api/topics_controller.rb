@@ -4,7 +4,8 @@ module Api
       topics = paginate(@current_user.topics.search(params[:q]).order(:id)).to_a
       return render json: topics if params[:q].blank?
 
-      render json: topics.map { |t| t.as_json.merge(match_info(topics).fetch(t.id, { "matched_note" => nil, "matched_notes_count" => 0 })) }
+      no_match = { "matched_note" => nil, "matched_notes_count" => 0 }
+      render json: topics.map { |t| t.as_json.merge(match_info(topics).fetch(t.id, no_match)) }
     end
 
     def show
@@ -44,7 +45,8 @@ module Api
                     .group(:topic_id).pluck(:topic_id, Arel.sql("COUNT(*)"), Arel.sql("MIN(notes.id)"))
         firsts = Note.where(id: stats.map(&:last)).index_by(&:topic_id)
         stats.to_h do |topic_id, count, _|
-          [ topic_id, { "matched_note" => firsts[topic_id].slice(:id, :question, :answer), "matched_notes_count" => count } ]
+          matched_note = firsts[topic_id].slice(:id, :question, :answer)
+          [ topic_id, { "matched_note" => matched_note, "matched_notes_count" => count } ]
         end
       end
     end
